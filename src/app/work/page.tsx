@@ -6,7 +6,7 @@ import { Title, Lines, Reveal } from '@/components/ui/Reveal';
 
 export const metadata: Metadata = {
   title: 'Work: case studies in automation, AI agents and websites',
-  description: 'Eleven projects: Tulip’s Oven, Gapl, ProofMart, YourProfessionals, Picapool’s acquisition campaign, CRM automation and AI data analyst, Beyond the Rumour Mill, a LinkedIn autopilot, SangSafar and Spraykart.',
+  description: `${PROJECTS.length} projects in websites, AI agents, automation and apps, including Tulip’s Oven, Gapl, ProofMart, YourProfessionals, Picapool, Saathi and Spraykart.`,
   alternates: { canonical: '/work' },
 };
 

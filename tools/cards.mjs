@@ -42,6 +42,12 @@ const CLIPS = [
   ['tall', 'spraykart', 'https://www.spraykart.com', { dy: 760, sel: 'a[href*="/products/"]' }],
   ['tall', 'picapool-acquisition-campaign', 'https://plan.picapool.tech/trips', { taps: ['next', 'next', 'back', 'back'] }],
   ['tall', 'sangsafar', null, { dy: 900 }],
+  ['tall', 'saathi', 'https://saathi.143.lat/', { dy: 700 }],
+  ['land', 'sunstar-scales', 'https://sunstar-scales.vercel.app/', { dy: 620 }],
+  ['land', 'meridian', 'https://meridian-peach-psi.vercel.app/', { dy: 620, settle: 20000 }],
+  ['land', 'second-crack', 'https://second-crack.vercel.app/', { dy: 620 }],
+  ['land', 'portfolio', 'https://deepanshulathar.com/', { dy: 620, settle: 9000 }],
+  ['land', 'sola', 'https://sola.143.lat/', { dy: 620 }],
 ];
 
 // Injected into every page: cursor (desktop), click ripple, eased scroll, CTA finder.
@@ -129,7 +135,7 @@ for (const [variant, slug, url0, o] of CLIPS) {
   const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.dpr, ...(P ? { isMobile: true, hasTouch: true, userAgent: IPHONE } : {}) });
   const page = await ctx.newPage();
   await page.goto(url, { waitUntil: 'load', timeout: 90000 }).catch(e => console.log('goto', slug, e.message));
-  await wait(page, 5000);
+  await wait(page, o.settle ?? 5000); // settle: slow loaders (Meridian streams Earth and sky maps)
   await dismiss(page);
   await page.evaluate(HELPERS);
   if (o.chat) await page.evaluate(CHAT);

@@ -268,6 +268,36 @@ export const PROJECTS: Project[] = [
     oneLine: 'A Shopify perfume store. My part: store set-up, catalogue configuration and running it day to day.',
     live: 'https://www.spraykart.com', note: 'Team work with Spraykart LLP', services: ['shopify'],
   },
+  {
+    slug: 'saathi', name: 'Saathi', tag: 'AI Agent', device: 'phone', ...shots('saathi'),
+    oneLine: 'A student agent in one WhatsApp chat: deadline reminders, tracker updates and drafts, with a Yes/Edit/No card before every action.',
+    live: 'https://saathi.143.lat/', code: 'https://github.com/latharrr/nextgen-hackathon-saathi', note: '1st rank, AI for Education, NextGen AI Hackathon 2026', services: ['ai-agents', 'apps'],
+  },
+  {
+    slug: 'sunstar-scales', name: 'Sunstar Systems', tag: 'Website', device: 'laptop', ...shots('sunstar-scales'),
+    oneLine: 'A product catalogue site for a weighing-scale maker in Bahadurgarh: platform, counter and crane scales with specs.',
+    live: 'https://sunstar-scales.vercel.app/', services: ['websites', 'seo-performance'],
+  },
+  {
+    slug: 'meridian', name: 'Meridian', tag: 'Web', device: 'laptop', ...shots('meridian'),
+    oneLine: 'A scroll-driven 3D flight from launch pad to Neptune, with live mission readouts.',
+    live: 'https://meridian-peach-psi.vercel.app/', code: 'https://github.com/latharrr/Meridian-website', note: 'Concept site, needs WebGL 2', services: ['websites'],
+  },
+  {
+    slug: 'second-crack', name: 'Second Crack Coffee', tag: 'Website', device: 'laptop', ...shots('second-crack'),
+    oneLine: 'A scroll-driven concept site for a Delhi coffee roaster: split the cherry, then pick a bag.',
+    live: 'https://second-crack.vercel.app/', code: 'https://github.com/latharrr/second-crack-website', note: 'Concept site, sample products', services: ['websites'],
+  },
+  {
+    slug: 'portfolio', name: 'Deepanshu Lathar', tag: 'Website', device: 'laptop', ...shots('portfolio'),
+    oneLine: 'My own site: the work, the numbers behind it and how I build.',
+    live: 'https://deepanshulathar.com/', services: ['websites'],
+  },
+  {
+    slug: 'sola', name: 'Sola', tag: 'Website', device: 'laptop', ...shots('sola'),
+    oneLine: 'A cinematic scroll site for a fictional freelancer bank that splits tax and savings the moment money lands.',
+    live: 'https://sola.143.lat/', code: 'https://github.com/latharrr/labs-sola-website', note: 'Concept, fictional bank', services: ['websites'],
+  },
 ];
 export const getProject = (slug: string) => PROJECTS.find(p => p.slug === slug)!;
 /** Case study where one exists, else the live site, else the code. */
