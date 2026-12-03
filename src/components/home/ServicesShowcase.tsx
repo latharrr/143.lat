@@ -17,7 +17,7 @@ const KNOT: ClayItem[] = [{ kind: 'knot', at: [0, 0], size: 0.34, tilt: [0.6, 0,
 // Screens per card: [project slug, frame, depth, position class, optional screenshot override].
 type Mock = [string, 'browser' | 'phone', number, string, string?];
 const MOCKS: Record<Group, Mock[]> = {
-  Build: [['tulips-oven', 'browser', 0.8, 'm1'], ['gapl', 'browser', 1.0, 'm4'], ['proofmart', 'browser', 1.3, 'm3'], ['spraykart', 'phone', 1.6, 'm2']],
+  Build: [['sola', 'browser', 0.8, 'm1'], ['spraykart', 'browser', 1.0, 'm4'], ['second-crack', 'browser', 1.3, 'm3'], ['tulips-oven', 'phone', 1.6, 'm2']], // m4 is desktop-only
   Automate: [['linkedin-autopilot', 'browser', 0.7, 'm1'], ['saathi', 'phone', 1.6, 'm2']],
   AI: [['rumour-mill', 'browser', 0.7, 'm1', '/work/rumour-mill/ask.webp'], ['linkedin-autopilot', 'browser', 1.5, 'm3']],
   Grow: [['yourprofessionals', 'browser', 0.7, 'm1'], ['tulips-oven', 'phone', 1.6, 'm2']],

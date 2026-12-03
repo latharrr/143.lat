@@ -235,7 +235,7 @@ ul, ol { list-style: none; }
 .mk-tag { position: absolute; right: 10px; top: 8px; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.5; }
 .mk-browser .mk-bar { display: flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; background: #efede9; }
 .mk-bar i { width: 8px; height: 8px; border-radius: 50%; background: #d4d0ca; }
-.mk-bar span { margin-left: 10px; font-size: 10px; opacity: 0.78; }
+.mk-bar span { margin-left: 10px; font-size: 10px; opacity: 0.78; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mk-browser .mk-screen { position: relative; aspect-ratio: 16 / 10; }
 .mk-screen img { object-fit: cover; object-position: top; }
 .mk-phone { border-radius: 26px; padding: 6px; background: #111; position: relative; }
