@@ -4,7 +4,7 @@
 // when idle. The centred card lifts with a shadow over a soft glow; side cards blur slightly. Ring text turns at half speed.
 import { useRef, useState } from 'react';
 import Link from 'next/link';
-import { gsap, useGSAP, ScrollTrigger, useVelocityCarousel, wrapDist, isMobile, isReduced, EASE } from '@/lib/motion';
+import { gsap, useGSAP, ScrollTrigger, useVelocityCarousel, wrapDist, isMobile, isReduced, EASE, lowPower } from '@/lib/motion';
 import { PROJECTS, projectLink, type Project } from '@/content/work';
 import { getService } from '@/content/services';
 import { Clip, useClips } from '@/components/ui/Clip';
@@ -23,7 +23,7 @@ function ItemLink({ p, i, onFocus, setRef }: { p: Project; i: number; onFocus: (
       <span className="wc-device">
         {p.device === 'laptop' && <span className="wc-bar" aria-hidden><i /><i /><i /></span>}
         <span className="wc-screen">
-          <Clip kind={p.device === 'phone' ? 'tall' : 'lg'} slug={p.slug} />
+          <Clip kind={p.device === 'phone' ? 'tall' : 'lg'} slug={p.slug} sizes={p.device === 'phone' ? '(max-width: 767px) 45vw, 17vw' : '(max-width: 767px) 70vw, min(32vw, 540px)'} />
         </span>
       </span>
     </>
@@ -36,14 +36,14 @@ function ItemLink({ p, i, onFocus, setRef }: { p: Project; i: number; onFocus: (
 export function WorkCarousel() {
   const root = useRef<HTMLElement>(null);
   const items = useRef<HTMLAnchorElement[]>([]);
-  const ring = useRef<SVGGElement>(null);
+  const ring = useRef<SVGSVGElement>(null);
   const [centre, setCentre] = useState(0);
   const centreRef = useRef(0);
 
   const car = useVelocityCarousel(N, pos => {
     const m = isMobile();
     const spacing = m ? 62 : 26; // vw between items
-    const blur = m ? 1.5 : 3;
+    const blur = isReduced() || lowPower() ? 0 : m ? 1.5 : 3;
     items.current.forEach((el, i) => {
       if (!el) return;
       const d = wrapDist(i, pos, N);
@@ -54,14 +54,17 @@ export function WorkCarousel() {
         y: `${Math.min(d * d, 6) * (m ? 4 : 6) - (1 - a) * 2}vh`, // centre card lifts 2vh
         rotation: gsap.utils.clamp(-24, 24, d * 12),
         scale: 1 - a * 0.25,
-        filter: isReduced() || a < 0.02 ? 'none' : `blur(${(a * blur).toFixed(2)}px)`,
-        opacity: Math.abs(d) > 2.6 ? 0 : 1,
+        // Hidden items skip the blur and are not painted at all.
+        filter: !blur || a < 0.02 || Math.abs(d) > 2.6 ? 'none' : `blur(${(a * blur).toFixed(2)}px)`,
+        autoAlpha: Math.abs(d) > 2.6 ? 0 : 1,
         zIndex: 10 - Math.round(Math.abs(d)),
       });
       (el.firstElementChild as HTMLElement).style.opacity = String(1 - a); // lift shadow
       el.tabIndex = Math.abs(d) < 0.5 ? 0 : -1;
     });
-    if (ring.current) gsap.set(ring.current, { rotation: -pos * (180 / N), svgOrigin: '0 0' }); // half speed
+    // Half speed. The whole <svg> turns as one composited layer (same pivot: the viewBox centre is the box centre),
+    // so the ring text is not re-rasterised every frame.
+    if (ring.current) gsap.set(ring.current, { rotation: -pos * (180 / N) });
     const c = ((Math.round(pos) % N) + N) % N;
     if (c !== centreRef.current) { centreRef.current = c; setCentre(c); }
   });
@@ -137,9 +140,9 @@ export function WorkCarousel() {
     <section ref={root} className="work light-cream" aria-labelledby="wc-title">
       <h2 id="wc-title" className="wc-title">Selected work</h2>
       <div className="wc-blob" aria-hidden>
-        <svg viewBox="-100 -100 200 200">
+        <svg ref={ring} viewBox="-100 -100 200 200">
           <defs><path id="wc-circle" d="M -84 0 A 84 84 0 1 1 84 0 A 84 84 0 1 1 -84 0" /></defs>
-          <g ref={ring}>
+          <g>
             <text><textPath href="#wc-circle" textLength="524">WEBSITES · AUTOMATION · AI AGENTS · WEBSITES · AUTOMATION · AI AGENTS ·</textPath></text>
           </g>
         </svg>

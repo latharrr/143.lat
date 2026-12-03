@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { getProject, projectLink } from '@/content/work';
 import { Clip } from '@/components/ui/Clip';
+import { gsap } from '@/lib/motion';
 
 type Kind = 'land' | 'port';
 // x, y: top-left in base px (landscape 300x190, portrait 170x300) inside its group; side groups are measured from the
@@ -39,9 +40,10 @@ function CardLink({ slug, className, style, children }: { slug: string; classNam
     : <Link href={l.href} {...props}>{children}</Link>;
 }
 
-const Face = ({ c, kind }: { c: Card; kind: Kind }) => (
+// sizes: rendered widths measured at 1024-1920 (cards are desktop-only) and on phones (the row is phone-only).
+const Face = ({ c, kind, sizes, eager }: { c: Card; kind: Kind; sizes: string; eager?: boolean }) => (
   <span className={`hc-card is-${kind}`}>
-    <Clip kind={kind} slug={c.slug} />
+    <Clip kind={kind} slug={c.slug} sizes={sizes} eager={eager} />
     <span className="hc-tag">{c.tag}</span>
     <span className="hc-name">{c.name}</span>
   </span>
@@ -52,7 +54,7 @@ export function HeroCards() {
     <div className="hero-cards" aria-label="Selected projects">
       {CARDS.map((c, i) => (
         <CardLink key={c.slug} slug={c.slug} className={`hc hc-${c.group}`} style={{ ['--r' as string]: `${c.rot}deg`, ['--i' as string]: i }}>
-          <span className="hc-par" data-d={c.d}><Face c={c} kind={c.kind} /></span>
+          <span className="hc-par" data-d={c.d}><Face c={c} kind={c.kind} sizes={c.kind === 'land' ? '17vw' : '11vw'} /></span>
         </CardLink>
       ))}
     </div>
@@ -66,37 +68,45 @@ export function HeroRow() {
   useEffect(() => {
     const el = row.current!;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let raf = 0, dir = 1, hold = 0, last = 0, on = false, pos = 0;
-    const step = (t: number) => {
-      const dt = last ? Math.min(50, t - last) : 16; last = t;
-      const max = el.scrollWidth - el.clientWidth;
-      if (on && t > hold && max > 0) {
-        pos += dir * dt * 0.025; // 25 px/s
-        if (pos >= max) { pos = max; dir = -1; hold = t + 1200; } else if (pos <= 0) { pos = 0; dir = 1; hold = t + 1200; }
-        el.scrollLeft = pos;
-      } else pos = el.scrollLeft;
-      raf = requestAnimationFrame(step);
+    // No layout reads per frame: the scroll range is cached (ResizeObserver) and the position is read once when panning
+    // resumes after a touch. The step runs first on GSAP's ticker (before any tween dirties layout, so writing scrollLeft
+    // never forces a reflow) and only while the row is on screen.
+    let dir = 1, hold = 0, pos = 0, max = 0, resync = false, running = false;
+    const measure = () => { max = el.scrollWidth - el.clientWidth; };
+    const step = (_time: number, dt: number) => {
+      const t = performance.now();
+      if (t <= hold || max <= 0) return;
+      if (resync) { pos = el.scrollLeft; resync = false; } // pick up where the finger or fling left it
+      pos += dir * Math.min(50, dt) * 0.025; // 25 px/s
+      if (pos >= max) { pos = max; dir = -1; hold = t + 1200; } else if (pos <= 0) { pos = 0; dir = 1; hold = t + 1200; }
+      el.scrollLeft = pos;
     };
     const pause = () => { hold = Infinity; };
-    const resume = () => { hold = performance.now() + 2500; };
-    const io = new IntersectionObserver(([e]) => { on = e.isIntersecting; });
+    const resume = () => { hold = performance.now() + 2500; resync = true; };
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !running) gsap.ticker.add(step, false, true);
+      else if (!e.isIntersecting && running) gsap.ticker.remove(step);
+      running = e.isIntersecting;
+    });
     io.observe(el);
     el.addEventListener('touchstart', pause, { passive: true });
     el.addEventListener('touchend', resume);
     el.addEventListener('touchcancel', resume);
     el.addEventListener('pointerdown', pause);
     el.addEventListener('pointerup', resume);
-    raf = requestAnimationFrame(step);
     return () => {
-      cancelAnimationFrame(raf); io.disconnect();
+      gsap.ticker.remove(step); io.disconnect(); ro.disconnect();
       el.removeEventListener('touchstart', pause); el.removeEventListener('touchend', resume); el.removeEventListener('touchcancel', resume);
       el.removeEventListener('pointerdown', pause); el.removeEventListener('pointerup', resume);
     };
   }, []);
   return (
     <div ref={row} className="hero-row" aria-label="Selected projects">
-      {ROW.map(s => (
-        <CardLink key={s} slug={s} className="hr"><Face c={NAME[s]} kind="port" /></CardLink>
+      {ROW.map((s, i) => (
+        // The first card is the phone LCP element: fetched eagerly at high priority.
+        <CardLink key={s} slug={s} className="hr"><Face c={NAME[s]} kind="port" sizes="140px" eager={i === 0} /></CardLink>
       ))}
     </div>
   );

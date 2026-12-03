@@ -2,11 +2,12 @@
 import dynamic from 'next/dynamic';
 import { MutableRefObject, useEffect, useState } from 'react';
 import type { ClayItem } from './ClayCanvas';
+import { lowPower } from '@/lib/motion';
 
 const ClayCanvas = dynamic(() => import('./ClayCanvas'), { ssr: false });
 
 /**
- * Static PNG renders first (and forever on phones / reduced motion); the live R3F canvas
+ * Static PNG renders first (and forever on phones / low-power devices); the live R3F canvas
  * is mounted after the page has loaded and gone idle, then the PNGs fade out.
  */
 export function Clay({ items, progress, spinWithProgress, parallax, className = '' }: {
@@ -14,7 +15,7 @@ export function Clay({ items, progress, spinWithProgress, parallax, className = 
 }) {
   const [live, setLive] = useState(false);
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce), (max-width: 767px)').matches) return;
+    if (lowPower() || matchMedia('(max-width: 767px)').matches) return;
     const go = () => ('requestIdleCallback' in window ? requestIdleCallback(() => setLive(true), { timeout: 2000 }) : setTimeout(() => setLive(true), 300));
     if (document.readyState === 'complete') go();
     else addEventListener('load', go, { once: true });

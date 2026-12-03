@@ -2,7 +2,7 @@
 // 1. HERO — headline, CTAs and 8 floating project cards that each loop a screen recording (HeroCards.tsx). No pin:
 // as the hero scrolls away the cards drift outward and fade, the headline dims, the clay lags behind.
 import { useRef } from 'react';
-import { gsap, useGSAP, useSplitReveal, isReduced, isMobile, isTouch, px, EASE } from '@/lib/motion';
+import { gsap, useGSAP, useSplitReveal, isReduced, isMobile, isTouch, lowPower, px, EASE } from '@/lib/motion';
 import { AUDIENCES, CONTACT } from '@/content/site';
 import { Magnetic } from '@/components/ui/Magnetic';
 import { Clay, ClayItem } from '@/components/clay/Clay';
@@ -50,7 +50,7 @@ export function Hero() {
     roll.set(list, { yPercent: 0 });
 
     // Mouse parallax: 3 depth layers, at most 12 px (the layout keeps 12 px clear of the safe zone for this).
-    if (isMobile() || isTouch()) return;
+    if (isMobile() || isTouch() || lowPower()) return;
     const layers = gsap.utils.toArray<HTMLElement>('.hc-par', root.current).map(el => {
       const d = Number(el.dataset.d) * 4;
       return { d, x: gsap.quickTo(el, 'x', { duration: 0.9, ease: 'power3.out' }), y: gsap.quickTo(el, 'y', { duration: 0.9, ease: 'power3.out' }) };
@@ -66,17 +66,17 @@ export function Hero() {
   // Scroll: over the hero's own height (no pin) the cards drift outward and fade, the headline dims, the clay lags.
   useGSAP(() => {
     if (isReduced()) return;
-    const k = px();
+    const k = px(), m = lowPower() ? 0 : 1; // low power: plain fades, no drift
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: 0.6, onUpdate: s => (progress.current = s.progress) },
     });
     tl.to('.hero-head', { opacity: 0.25, duration: 1 }, 0)
-      .to('.hc-L', { x: () => -0.12 * innerWidth, y: () => 0.08 * innerHeight, autoAlpha: 0, duration: 1 }, 0)
-      .to('.hc-R', { x: () => 0.12 * innerWidth, y: () => 0.08 * innerHeight, autoAlpha: 0, duration: 1 }, 0)
-      .to('.hc-B', { x: (i: number) => (i ? 1 : -1) * 0.06 * innerWidth, y: () => 0.18 * innerHeight, autoAlpha: 0, duration: 1 }, 0)
-      .to('.hero-row', { autoAlpha: 0, y: () => 0.06 * innerHeight, duration: 1 }, 0);
-    CLAY.forEach(c => tl.to(`.clay-png[data-clay="${c.kind}"]`, { y: () => -(c.drift ?? 0) / 100 * innerHeight * k, duration: 1 }, 0));
+      .to('.hc-L', { x: () => -0.12 * innerWidth * m, y: () => 0.08 * innerHeight * m, autoAlpha: 0, duration: 1 }, 0)
+      .to('.hc-R', { x: () => 0.12 * innerWidth * m, y: () => 0.08 * innerHeight * m, autoAlpha: 0, duration: 1 }, 0)
+      .to('.hc-B', { x: (i: number) => (i ? 1 : -1) * 0.06 * innerWidth * m, y: () => 0.18 * innerHeight * m, autoAlpha: 0, duration: 1 }, 0)
+      .to('.hero-row', { autoAlpha: 0, y: () => 0.06 * innerHeight * m, duration: 1 }, 0);
+    CLAY.forEach(c => tl.to(`.clay-png[data-clay="${c.kind}"]`, { y: () => -(c.drift ?? 0) / 100 * innerHeight * k * m, duration: 1 }, 0));
   }, { scope: root });
 
   useClips(root);

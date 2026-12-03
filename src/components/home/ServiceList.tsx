@@ -115,7 +115,7 @@ export function ServiceList() {
                     <div className="sl-acc-shots">
                       {projects.slice(0, 2).map(p => (
                         <figure key={p.slug} className={p.device === 'phone' ? 'is-phone' : undefined}>
-                          <span><Clip kind={p.device === 'phone' ? 'port' : 'land'} slug={p.slug} /></span>
+                          <span><Clip kind={p.device === 'phone' ? 'port' : 'land'} slug={p.slug} sizes="(max-width: 767px) 62vw, 260px" /></span>
                           <figcaption>{p.name}</figcaption>
                         </figure>
                       ))}
@@ -131,7 +131,7 @@ export function ServiceList() {
       <div ref={card} className="sl-card" aria-hidden>
         {SHOTS.map(p => (
           <div key={p.slug} data-shot={p.slug} className={p.device === 'phone' ? 'is-phone' : undefined} hidden>
-            <Clip kind={p.device === 'phone' ? 'port' : 'land'} slug={p.slug} />
+            <Clip kind={p.device === 'phone' ? 'port' : 'land'} slug={p.slug} sizes="(max-width: 767px) 62vw, 260px" />
           </div>
         ))}
         <figcaption />

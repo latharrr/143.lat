@@ -25,6 +25,24 @@ const match = (q: string) => typeof window !== 'undefined' && window.matchMedia(
 export const isReduced = () => match(MQ.reduced);
 export const isMobile = () => match(MQ.mobile);
 export const isTouch = () => match('(hover: none)');
+let weak: boolean | undefined;
+/** <= 4 cores, <= 4 GB, or no real GPU (WebGL missing or software-rendered). Checked once. */
+function weakHardware() {
+  if (weak !== undefined) return weak;
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  let soft = true;
+  try {
+    const gl = document.createElement('canvas').getContext('webgl');
+    if (gl) {
+      const info = gl.getExtension('WEBGL_debug_renderer_info');
+      soft = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    }
+  } catch { /* no WebGL: treat as weak */ }
+  return (weak = soft || (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory ?? 8) <= 4);
+}
+/** Reduced motion or low-end hardware: posters instead of video, no 3D, fades instead of parallax and blur. */
+export const lowPower = () => typeof navigator !== 'undefined' && (isReduced() || weakHardware());
 /** Parallax / drift multiplier: x0.4 on phones. */
 export const px = () => (isMobile() ? 0.4 : 1);
 

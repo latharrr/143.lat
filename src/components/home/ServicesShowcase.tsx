@@ -5,7 +5,7 @@
 // at their own depth (data-depth) and tilt toward the mouse. Phones / reduced motion: cards in a column.
 import { useRef } from 'react';
 import Link from 'next/link';
-import { gsap, useGSAP, ScrollTrigger, usePinScenes, fadeIn, MQ, EASE } from '@/lib/motion';
+import { gsap, useGSAP, ScrollTrigger, usePinScenes, fadeIn, lowPower, MQ, EASE } from '@/lib/motion';
 import { GROUPS, SERVICES, serviceHref, type Group } from '@/content/services';
 import { getProject } from '@/content/work';
 import { Clay, ClayItem } from '@/components/clay/Clay';
@@ -35,8 +35,8 @@ function Screen({ m, play }: { m: Mock; play: boolean }) {
   return (
     <div className={`sc-mock ${cls}`} data-depth={depth}>
       {frame === 'phone'
-        ? (play ? <Phone><Clip kind="tall" slug={slug} /></Phone> : <Phone src={p.mobile!} />)
-        : <Browser src={img ?? p.desktop} url={img ? `${host(p.live)}/ask` : host(p.live)}>{play && !img ? <Clip kind="land" slug={slug} /> : undefined}</Browser>}
+        ? (play ? <Phone><Clip kind="tall" slug={slug} sizes="(max-width: 767px) 19vw, 6.5vw" /></Phone> : <Phone src={p.mobile!} />)
+        : <Browser src={img ?? p.desktop} url={img ? `${host(p.live)}/ask` : host(p.live)}>{play && !img ? <Clip kind="land" slug={slug} sizes="(max-width: 767px) 52vw, 22vw" /> : undefined}</Browser>}
       <span className="sc-mock-cap">{p.name.replace('Website for ', '')}{img ? ' · AI module' : ''}{tag}</span>
     </div>
   );
@@ -55,9 +55,10 @@ export function ServicesShowcase() {
   usePinScenes(root, n + 1, tl => {
     const cards = gsap.utils.toArray<HTMLElement>('.sc-scene', root.current);
     gsap.set(cards.slice(1), { yPercent: 104 });
+    const lp = lowPower();
     cards.forEach((card, k) => {
-      // Parallax: every screen drifts upward through its card's whole time on screen, deeper = further.
-      card.querySelectorAll<HTMLElement>('.sc-mock').forEach(m => {
+      // Parallax: every screen drifts upward through its card's whole time on screen, deeper = further (not on low power).
+      if (!lp) card.querySelectorAll<HTMLElement>('.sc-mock').forEach(m => {
         const d = Number(m.dataset.depth);
         tl.fromTo(m, { y: 45 * d }, { y: -45 * d, duration: k ? 1.6 : 1.3 }, k ? k - 0.3 : 0);
       });
@@ -80,7 +81,7 @@ export function ServicesShowcase() {
       // First card: list staggers in as the stage arrives (later cards stagger inside the pinned timeline).
       gsap.from(el.querySelectorAll('.sc-scene:first-child .sc-copy li'), { y: 18, opacity: 0, duration: 0.8, stagger: 0.06, ease: EASE.reveal, scrollTrigger: { trigger: el, start: 'top 60%', once: true } });
       // Mouse: screens tilt toward the pointer, deeper screens shift further. Fine pointers only.
-      if (!matchMedia('(hover: hover)').matches) return;
+      if (!matchMedia('(hover: hover)').matches || lowPower()) return;
       const groups = gsap.utils.toArray<HTMLElement>('.sc-mocks', el).map(g => ({
         rx: gsap.quickTo(g, 'rotationX', { duration: 0.8, ease: 'power3.out' }),
         ry: gsap.quickTo(g, 'rotationY', { duration: 0.8, ease: 'power3.out' }),
