@@ -214,18 +214,19 @@ ul, ol { list-style: none; }
 .sc-mock.m1 { left: 2%; top: 6%; width: 60%; z-index: 1; }
 .sc-mock.m3 { right: 2%; bottom: 10%; width: 52%; z-index: 2; }
 .sc-mock.m2 { right: 4%; top: 2%; width: 19%; z-index: 3; }
-/* Build: Tulip's / Gapl stacked on the left, ProofMart centred in the second column, phone on the right. Sizes come
+/* Build (and Automate): two screens stacked on the left, one centred in the second column, phone on the right. Sizes come
    from the screen area itself (container units), so no screen covers another at any window size. A browser screen
    is --bw wide and --bw*0.625 + 26px tall, plus 28px for its caption; the two left rows sit either side of the middle. */
 @media (min-width: 768px) {
-  .sc-scene-build .sc-mocks { container-type: size; --gap: 20px; --pw: min(13cqw, calc((100cqh - 60px) * 0.34));
+  :is(.sc-scene-build, .sc-scene-automate) .sc-mocks { container-type: size; --gap: 20px; --pw: min(13cqw, calc((100cqh - 60px) * 0.34));
     --bw: min(calc((100cqw - var(--pw) - 2 * var(--gap)) / 2), calc(80cqh - 104px)); --bh: calc(var(--bw) * 0.625 + 26px); }
-  .sc-scene-build .sc-mock { width: var(--bw); right: auto; bottom: auto; }
+  :is(.sc-scene-build, .sc-scene-automate) .sc-mock { width: var(--bw); right: auto; bottom: auto; }
   .sc-scene-build .m1 { left: 0; top: calc(50cqh - var(--bh) - 36px); }
   .sc-scene-build .m4 { left: 0; top: calc(50cqh + 8px); }
-  .sc-scene-build .m3 { left: calc(var(--bw) + var(--gap)); top: calc(50cqh - var(--bh) / 2 - 14px); }
+  :is(.sc-scene-build, .sc-scene-automate) .m3 { left: calc(var(--bw) + var(--gap)); top: calc(50cqh - var(--bh) / 2 - 14px); }
+  .sc-scene-automate .m1 { left: 0; top: calc(50cqh - var(--bh) / 2 - 14px); } /* no m4: both screens centred */
   /* phone height = screen (9:19.5) + 12px bezel; top is set directly because GSAP owns the transform */
-  .sc-scene-build .m2 { left: calc(2 * var(--bw) + 2 * var(--gap)); width: var(--pw); top: calc(50cqh - ((var(--pw) - 12px) * 2.1667 + 12px) / 2 - 14px); }
+  :is(.sc-scene-build, .sc-scene-automate) .m2 { left: calc(2 * var(--bw) + 2 * var(--gap)); width: var(--pw); top: calc(50cqh - ((var(--pw) - 12px) * 2.1667 + 12px) / 2 - 14px); }
 }
 .sc-scene-grow .m1 { top: 20%; width: 66%; }
 .sc-scene-grow .m2 { right: 6%; top: 10%; width: 21%; }
@@ -568,9 +569,9 @@ ul, ol { list-style: none; }
   .sc-mock.m2, .sc-scene-build .m2, .sc-scene-grow .m2 { right: 0; top: 8%; width: 30%; }
   .sc-mock.m3, .sc-scene-build .m3 { right: 0; top: auto; bottom: 34px; width: 66%; }
   .sc-scene-build .m4 { display: none; }
-  .sc-scene-build .m1 { left: 0; top: 0; width: 62%; }
-  .sc-scene-build .m3 { left: 18%; right: auto; top: auto; bottom: 0; width: 62%; }
-  .sc-scene-build .m2 { left: auto; right: 0; top: 0; width: 26%; }
+  :is(.sc-scene-build, .sc-scene-automate) .m1 { left: 0; top: 0; width: 62%; }
+  :is(.sc-scene-build, .sc-scene-automate) .m3 { left: 18%; right: auto; top: auto; bottom: 0; width: 62%; }
+  :is(.sc-scene-build, .sc-scene-automate) .m2 { left: auto; right: 0; top: 0; width: 26%; }
   .sc-mock-cap { display: none; }
   .sc-copy.is-single { text-align: left; }
   .slist { padding: 48px 16px; }

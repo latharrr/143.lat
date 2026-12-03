@@ -19,11 +19,13 @@ const KNOT: ClayItem[] = [{ kind: 'knot', at: [0, 0], size: 0.34, tilt: [0.6, 0,
 type Mock = [string, 'browser' | 'phone', number, string, string?];
 const MOCKS: Record<Group, Mock[]> = {
   Build: [['sola', 'browser', 0.8, 'm1'], ['spraykart', 'browser', 1.0, 'm4'], ['second-crack', 'browser', 1.3, 'm3'], ['tulips-oven', 'phone', 1.6, 'm2']], // m4 is desktop-only
-  Automate: [['linkedin-autopilot', 'browser', 0.7, 'm1'], ['saathi', 'phone', 1.6, 'm2']],
+  Automate: [['linkedin-autopilot', 'browser', 0.7, 'm1'], ['proofmart', 'browser', 1.3, 'm3'], ['saathi', 'phone', 1.6, 'm2']],
   AI: [['rumour-mill', 'browser', 0.7, 'm1', '/work/rumour-mill/ask.webp'], ['linkedin-autopilot', 'browser', 1.5, 'm3']],
   Grow: [['yourprofessionals', 'browser', 0.7, 'm1'], ['tulips-oven', 'phone', 1.6, 'm2']],
 };
-const PLAY: Group[] = ['Build']; // cards whose screens loop their project clip (public/cards lg- / tall-)
+// Cards whose screens loop their project clip (public/cards land- / tall-). Only the card in front plays: the one
+// beneath stays visible while the next slides over it, and decoding both would double the video work.
+const PLAY: Group[] = ['Build', 'Automate'];
 const host = (u?: string) => (u ? u.replace(/^https?:\/\/(www\.)?/, '') : 'internal tool');
 
 function Screen({ m, play }: { m: Mock; play: boolean }) {
@@ -34,7 +36,7 @@ function Screen({ m, play }: { m: Mock; play: boolean }) {
     <div className={`sc-mock ${cls}`} data-depth={depth}>
       {frame === 'phone'
         ? (play ? <Phone><Clip kind="tall" slug={slug} /></Phone> : <Phone src={p.mobile!} />)
-        : <Browser src={img ?? p.desktop} url={img ? `${host(p.live)}/ask` : host(p.live)}>{play && !img ? <Clip kind="lg" slug={slug} /> : undefined}</Browser>}
+        : <Browser src={img ?? p.desktop} url={img ? `${host(p.live)}/ask` : host(p.live)}>{play && !img ? <Clip kind="land" slug={slug} /> : undefined}</Browser>}
       <span className="sc-mock-cap">{p.name.replace('Website for ', '')}{img ? ' · AI module' : ''}{tag}</span>
     </div>
   );
@@ -44,7 +46,9 @@ export function ServicesShowcase() {
   const root = useRef<HTMLDivElement>(null);
   const progress = useRef(0);
   const n = GROUPS.length;
-  useClips(root);
+  const cur = useRef(0); // card in front
+  const sync = useClips(root, v => v.closest('.sc-scene') === root.current!.querySelectorAll('.sc-scene')[cur.current]);
+  const front = (k: number) => { if (cur.current !== k) { cur.current = k; sync.current(); } };
 
   // Pin = n card segments + 1 curtain segment, during which the light section (pulled up by -100vh in CSS)
   // slides over the still-pinned stage while it scales to 0.95 and dims to 60%.
@@ -68,7 +72,7 @@ export function ServicesShowcase() {
         .fromTo(next.querySelectorAll('.sc-copy li'), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.14, stagger: 0.035, ease: EASE.reveal }, b - 0.1);
     });
     tl.to('.sc-inner', { scale: 0.95, duration: 1 }, n).to('.sc-dim', { opacity: 0.4, duration: 1 }, n);
-  }, { vhPerScene: 100, onUpdate: p => (progress.current = p), when: MQ.full });
+  }, { vhPerScene: 100, onUpdate: p => { progress.current = p; front(Math.min(n - 1, Math.floor(p * (n + 1) + 0.3))); }, when: MQ.full });
 
   useGSAP(() => {
     const el = root.current!;
@@ -97,6 +101,7 @@ export function ServicesShowcase() {
       cards.forEach((s, k) => {
         gsap.from(s.querySelectorAll('.sc-mock, .sc-copy li'), { y: 32, opacity: 0, stagger: 0.06, duration: 0.9, ease: EASE.reveal, scrollTrigger: { trigger: s, start: 'top 80%', once: true } });
         gsap.from(s.querySelector('.sc-num-roll span'), { yPercent: 100, duration: 0.6, ease: EASE.reveal, scrollTrigger: { trigger: s, start: 'top 80%', once: true } });
+        ScrollTrigger.create({ trigger: s, start: 'top 50%', onEnter: () => front(k), onLeaveBack: () => front(Math.max(0, k - 1)) });
         const next = cards[k + 1];
         if (!next) return;
         gsap.timeline({ scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top+=80', scrub: true } })

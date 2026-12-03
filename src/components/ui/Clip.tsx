@@ -27,6 +27,7 @@ export function Clip({ kind, slug }: { kind: ClipKind; slug: string }) {
  * hidden. `active` can veto a clip (the carousel plays only its centred project); it is re-checked after every render.
  * Clips start at staggered points of their loop. Reduced motion: posters only, no video requests.
  * `rescan`: change it when clips are added or removed (e.g. markup that only renders on phones).
+ * Returns a ref to re-run the play/pause check, for when `active`'s answer changes without a render.
  */
 export function useClips(root: RefObject<HTMLElement | null>, active?: (v: HTMLVideoElement) => boolean, rescan?: unknown) {
   const sync = useRef<() => void>(() => {});
@@ -57,4 +58,5 @@ export function useClips(root: RefObject<HTMLElement | null>, active?: (v: HTMLV
     };
   }, [root, rescan]);
   useEffect(() => { ok.current = active; sync.current(); });
+  return sync;
 }
