@@ -388,5 +388,17 @@ export const SERVICE_PROJECTS: Record<string, string[]> = {
   'payments-booking': [],
   maintenance: [],
 };
+// Home service-list previews only: every row gets a clip. Services with no project of their own borrow the closest one.
+// Service pages keep SERVICE_PROJECTS, so their "Where you can see it" lists only real proof.
+export const LIST_PREVIEW: Record<string, string[]> = {
+  ...SERVICE_PROJECTS,
+  'n8n-automation': ['saathi', 'linkedin-autopilot'],
+  '3d-websites': ['meridian', 'portfolio'],
+  'landing-pages': ['sola', 'second-crack'],
+  scraping: ['linkedin-autopilot'],
+  'workflow-optimisation': ['proofmart', 'saathi'],
+  'payments-booking': ['second-crack', 'tulips-oven'],
+  maintenance: ['spraykart', 'yourprofessionals'],
+};
 export const getService = (slug: string) => SERVICES.find(s => s.slug === slug);
 export const launched = SERVICES.filter(s => s.page);

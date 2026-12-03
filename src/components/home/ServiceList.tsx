@@ -6,12 +6,12 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { gsap, useGSAP, isReduced, isTouch, fadeIn } from '@/lib/motion';
-import { LIST_ORDER, SERVICE_PROJECTS, getService, serviceHref } from '@/content/services';
+import { LIST_ORDER, LIST_PREVIEW, getService, serviceHref } from '@/content/services';
 import { getProject } from '@/content/work';
 import { Clip, useClips } from '@/components/ui/Clip';
 
 // Preview per service: the projects that demonstrate it (cycled while hovered). No project = no preview.
-const SHOTS = [...new Set(Object.values(SERVICE_PROJECTS).flat())].map(getProject);
+const SHOTS = [...new Set(Object.values(LIST_PREVIEW).flat())].map(getProject);
 
 export function ServiceList() {
   const root = useRef<HTMLElement>(null);
@@ -70,7 +70,7 @@ export function ServiceList() {
       const w = e.currentTarget as HTMLElement;
       words.forEach(o => o.classList.toggle('is-hot', o === w));
       listEl.classList.add('is-hover');
-      const list = SERVICE_PROJECTS[w.dataset.slug!] ?? [];
+      const list = LIST_PREVIEW[w.dataset.slug!] ?? [];
       clearInterval(cycle);
       if (!list.length) return leave();
       const fresh = +gsap.getProperty(c, 'opacity') < 0.05; // appearing: jump to the row; moving between rows: glide
@@ -99,7 +99,7 @@ export function ServiceList() {
       <ul className="sl-list">
         {LIST_ORDER.map(slug => {
           const s = getService(slug)!;
-          const projects = (SERVICE_PROJECTS[slug] ?? []).map(getProject);
+          const projects = (LIST_PREVIEW[slug] ?? []).map(getProject);
           const acc = phone && projects.length > 0; // phones: the row toggles an inline preview instead of navigating
           const isOpen = acc && open === slug;
           return (
