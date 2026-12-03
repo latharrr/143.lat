@@ -10,7 +10,6 @@ const LIVE = {
   gapl: 'https://gapl.vercel.app',
   proofmart: 'https://proofmart.shop',
   yourprofessionals: 'https://www.yourprofessionals.in',
-  'picapool-acquisition-campaign': 'https://plan.picapool.tech',
   'rumour-mill': 'https://clg.143.lat',
   spraykart: 'https://www.spraykart.com',
   saathi: 'https://saathi.143.lat/',
@@ -21,8 +20,8 @@ const LIVE = {
   sola: 'https://sola.143.lat/',
 };
 const SETTLE = { meridian: 20000, portfolio: 9000 }; // ms; slow loaders (Meridian streams Earth and sky maps)
-const RECREATED = ['picapool-crm-automation', 'picapool-ai-data-analyst', 'linkedin-autopilot'];
-const CAPTURE_SLUG = { 'picapool-crm-automation': 'picapool-crm', 'picapool-ai-data-analyst': 'picapool-ai-analyst', 'linkedin-autopilot': 'linkedin-autopilot' };
+const RECREATED = ['linkedin-autopilot'];
+const CAPTURE_SLUG = { 'linkedin-autopilot': 'linkedin-autopilot' };
 const only = process.argv.slice(2);
 const want = s => !only.length || only.includes(s);
 

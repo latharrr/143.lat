@@ -31,7 +31,7 @@ export default async function ServicePage({ params }: P) {
   if (!s.page) return <ShortService s={s} />;
   const p = s.page;
   const price = PRICING.find(x => x.name === p.priceKey)!;
-  const work = p.caseStudy.work ? getWork(p.caseStudy.work) : undefined;
+  const work = p.caseStudy?.work ? getWork(p.caseStudy.work) : undefined;
   const ld = [
     {
       '@context': 'https://schema.org', '@type': 'Service', name: p.h1, serviceType: s.name, description: p.metaDescription,
@@ -75,13 +75,15 @@ export default async function ServicePage({ params }: P) {
             {sec.body.map((t, i) => <Lines key={i}>{t}</Lines>)}
           </section>
         ))}
-        <Diamond />
-        <section aria-labelledby="case" className="case-card">
-          <p className="eyebrow">Case study</p>
-          <h2 id="case">{p.caseStudy.title}</h2>
-          <Lines>{p.caseStudy.body}</Lines>
-          {work && <Link className="u strong" href={`/work/${work.slug}`} data-title={work.word}>Read the {work.title} case study →</Link>}
-        </section>
+        {p.caseStudy && <>
+          <Diamond />
+          <section aria-labelledby="case" className="case-card">
+            <p className="eyebrow">Case study</p>
+            <h2 id="case">{p.caseStudy.title}</h2>
+            <Lines>{p.caseStudy.body}</Lines>
+            {work && <Link className="u strong" href={`/work/${work.slug}`} data-title={work.word}>Read the {work.title} case study →</Link>}
+          </section>
+        </>}
         <Diamond />
         <Reveal as="section" aria-labelledby="how">
           <h2 id="how" className="rv">How we’ll work</h2>

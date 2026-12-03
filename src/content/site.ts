@@ -61,7 +61,6 @@ export const PROOF = {
   shipped: 50, // shown as "50+"
   // SVG marks only. `href` is the case study or the live site.
   logos: [
-    { name: 'Picapool', src: '/logos/picapool.svg', w: 550, h: 120, href: '/work/picapool-acquisition-campaign' },
     { name: 'YourProfessionals', src: '/logos/yourprofessionals.svg', w: 635, h: 189, href: '/work/yourprofessionals' },
     { name: 'Spraykart', src: '/logos/spraykart.svg', w: 856, h: 245, href: 'https://www.spraykart.com' },
     { name: 'Tulip’s Oven', src: '/logos/tulips-oven.svg', w: 741, h: 101, href: 'https://tulipsoven.com' },

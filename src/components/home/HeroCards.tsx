@@ -17,15 +17,15 @@ type Kind = 'land' | 'port';
 type Card = { slug: string; name: string; tag: string; kind: Kind; group: 'L' | 'R' | 'B'; x: number; y: number; rot: number; d: 1 | 2 | 3 };
 export const CARDS: Card[] = [
   { slug: 'spraykart', name: 'Spraykart', tag: 'Shopify', kind: 'port', group: 'L', x: -9, y: 34, rot: -4, d: 1 },
-  { slug: 'tulips-oven', name: 'Tulip’s Oven', tag: 'Website', kind: 'land', group: 'L', x: 192, y: 0, rot: 3, d: 2 },
-  { slug: 'proofmart', name: 'ProofMart', tag: 'API', kind: 'land', group: 'L', x: 208, y: 222, rot: -2, d: 3 },
-  { slug: 'picapool-acquisition-campaign', name: 'Picapool campaign', tag: 'Growth', kind: 'port', group: 'R', x: -9, y: 22, rot: 4, d: 1 },
-  { slug: 'gapl', name: 'Gapl', tag: 'SaaS', kind: 'land', group: 'R', x: 194, y: 6, rot: -3, d: 2 },
-  { slug: 'yourprofessionals', name: 'YourProfessionals', tag: 'SEO', kind: 'land', group: 'R', x: 208, y: 230, rot: 2, d: 3 },
-  { slug: 'linkedin-autopilot', name: 'LinkedIn autopilot', tag: 'AI Agent', kind: 'land', group: 'B', x: -322, y: 0, rot: 3, d: 2 },
-  { slug: 'rumour-mill', name: 'Beyond the Rumour Mill', tag: 'Web App', kind: 'land', group: 'B', x: 22, y: 8, rot: -3, d: 2 },
+  { slug: 'sola', name: 'Sola', tag: 'Website', kind: 'land', group: 'L', x: 192, y: 0, rot: 3, d: 2 },
+  { slug: 'portfolio', name: 'Deepanshu Lathar', tag: 'Website', kind: 'land', group: 'L', x: 208, y: 222, rot: -2, d: 3 },
+  { slug: 'saathi', name: 'Saathi', tag: 'AI Agent', kind: 'port', group: 'R', x: -9, y: 22, rot: 4, d: 1 },
+  { slug: 'second-crack', name: 'Second Crack Coffee', tag: 'Website', kind: 'land', group: 'R', x: 194, y: 6, rot: -3, d: 2 },
+  { slug: 'meridian', name: 'Meridian', tag: 'Web', kind: 'land', group: 'R', x: 208, y: 230, rot: 2, d: 3 },
+  { slug: 'sunstar-scales', name: 'Sunstar Systems', tag: 'Website', kind: 'land', group: 'B', x: -322, y: 0, rot: 3, d: 2 },
+  { slug: 'tulips-oven', name: 'Tulip’s Oven', tag: 'Website', kind: 'land', group: 'B', x: 22, y: 8, rot: -3, d: 2 },
 ];
-const ROW = ['tulips-oven', 'gapl', 'spraykart', 'rumour-mill'];
+const ROW = ['sola', 'portfolio', 'second-crack', 'meridian'];
 const SIZE = { land: [300, 190], port: [170, 300] } as const;
 const NAME = Object.fromEntries(CARDS.map(c => [c.slug, c]));
 

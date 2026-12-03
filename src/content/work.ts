@@ -1,5 +1,4 @@
 // Case studies. Format: Problem -> What I built -> Stack -> Result. Real numbers only.
-// Picapool numbers stay out until Picapool approves them (README "Before launch").
 
 export type Work = {
   slug: string;
@@ -18,80 +17,7 @@ export type Work = {
   services: string[]; // related service slugs
 };
 
-const PENDING = 'Shared once Picapool signs off';
-
 export const WORK: Work[] = [
-  {
-    slug: 'picapool-crm-automation',
-    title: 'Picapool CRM automation',
-    word: 'Pipeline',
-    client: 'Picapool',
-    type: 'n8n automation · CRM',
-    summary: 'An n8n prospect-enrichment pipeline feeding a CRM with role-based access.',
-    problem: [
-      'Picapool’s growth team was collecting prospects from campaigns, forms and on-ground drives. Each lead had to be looked up, checked and typed into a tracker before anyone could follow it up, and the founders had no single view of who had been contacted.',
-    ],
-    built: [
-      'An n8n pipeline that picks up each new prospect, enriches it from public sources, scores the fit and writes it into the CRM with a suggested next step.',
-      'A CRM with role-based access, so interns, managers and founders each see the leads and fields they need, designed with the CTO advising on the database.',
-      'Automated daily KPI digests and a WhatsApp Business API dashboard so follow-ups run from one place.',
-    ],
-    stack: ['n8n', 'PostgreSQL', 'Supabase', 'Next.js', 'WhatsApp Business Platform'],
-    oneLine: 'Leads enrich and score themselves on arrival.',
-    results: [
-      { label: 'Manual lookups per lead', value: 'Removed: enrichment runs on arrival' },
-      { label: 'Hours saved per week', value: PENDING },
-      { label: 'Leads processed per week', value: PENDING },
-    ],
-    services: ['n8n-automation', 'whatsapp-email-automation'],
-  },
-  {
-    slug: 'picapool-ai-data-analyst',
-    title: 'Picapool AI data analyst',
-    word: 'Analyst',
-    client: 'Picapool',
-    type: 'AI agent · internal dashboard',
-    summary: 'An internal dashboard with a natural-language query engine over the company database.',
-    problem: [
-      'Every product or growth question went through whoever knew SQL. Founders waited a day for numbers they needed in a meeting, and ad-hoc queries on the production database were a risk.',
-    ],
-    built: [
-      'A read-only AI data analyst: you ask a question in plain English, an LLM writes the SQL, and the query is validated against guardrails before it is allowed to run.',
-      'An internal dashboard for the recurring numbers, plus a Telegram bot with retrieval over the analytics layer for quick questions on the go.',
-    ],
-    stack: ['Python', 'PostgreSQL', 'LLM SQL generation', 'RAG', 'Telegram Bot API'],
-    oneLine: 'Plain-English questions, validated read-only SQL.',
-    results: [
-      { label: 'Database access', value: 'Read-only, every query validated first' },
-      { label: 'Where answers arrive', value: 'Dashboard and Telegram' },
-      { label: 'Time to an answer', value: PENDING },
-    ],
-    services: ['ai-agents', 'apps'],
-  },
-  {
-    slug: 'picapool-acquisition-campaign',
-    title: 'Picapool acquisition campaign',
-    word: 'Campaign',
-    client: 'Picapool',
-    type: 'Growth · attribution',
-    summary: 'A multi-channel campaign with in-house attribution tracking across on-ground and digital funnels.',
-    problem: [
-      'Picapool was spending across campus drives, posters, referrals and digital channels, but the only number it could see was app downloads. There was no way to tell which channel brought the people who actually used the product.',
-    ],
-    built: [
-      'Campaign landing pages for each intent, each with its own entry point, wired to a shared lead sheet.',
-      'In-house event-fingerprinting attribution that follows a visitor from an on-ground QR code or a digital link to a submitted intent, so spend decisions are made on per-channel results instead of downloads.',
-    ],
-    stack: ['Next.js', 'Vercel', 'Google Apps Script', 'Google Sheets', 'Event fingerprinting'],
-    oneLine: 'Spend judged per channel, not by downloads.',
-    results: [
-      { label: 'What spend is judged on', value: 'Per-channel results, not downloads' },
-      { label: 'Signups by channel', value: PENDING },
-      { label: 'Cost per signup', value: PENDING },
-    ],
-    link: { href: 'https://plan.picapool.tech', label: 'plan.picapool.tech' },
-    services: ['landing-pages'],
-  },
   {
     slug: 'linkedin-autopilot',
     title: 'LinkedIn autopilot',
@@ -214,6 +140,36 @@ const shots = (slug: string, mobile = true) => ({ desktop: `/work/${slug}/deskto
 
 export const PROJECTS: Project[] = [
   {
+    slug: 'sola', name: 'Sola', tag: 'Website', device: 'laptop', ...shots('sola'),
+    oneLine: 'A cinematic scroll site for a fictional freelancer bank that splits tax and savings the moment money lands.',
+    live: 'https://sola.143.lat/', code: 'https://github.com/latharrr/labs-sola-website', note: 'Concept, fictional bank', services: ['websites'],
+  },
+  {
+    slug: 'portfolio', name: 'Deepanshu Lathar', tag: 'Website', device: 'laptop', ...shots('portfolio'),
+    oneLine: 'My own site: the work, the numbers behind it and how I build.',
+    live: 'https://deepanshulathar.com/', services: ['websites'],
+  },
+  {
+    slug: 'second-crack', name: 'Second Crack Coffee', tag: 'Website', device: 'laptop', ...shots('second-crack'),
+    oneLine: 'A scroll-driven concept site for a Delhi coffee roaster: split the cherry, then pick a bag.',
+    live: 'https://second-crack.vercel.app/', code: 'https://github.com/latharrr/second-crack-website', note: 'Concept site, sample products', services: ['websites'],
+  },
+  {
+    slug: 'meridian', name: 'Meridian', tag: 'Web', device: 'laptop', ...shots('meridian'),
+    oneLine: 'A scroll-driven 3D flight from launch pad to Neptune, with live mission readouts.',
+    live: 'https://meridian-peach-psi.vercel.app/', code: 'https://github.com/latharrr/Meridian-website', note: 'Concept site, needs WebGL 2', services: ['websites'],
+  },
+  {
+    slug: 'sunstar-scales', name: 'Sunstar Systems', tag: 'Website', device: 'laptop', ...shots('sunstar-scales'),
+    oneLine: 'A product catalogue site for a weighing-scale maker in Bahadurgarh: platform, counter and crane scales with specs.',
+    live: 'https://sunstar-scales.vercel.app/', services: ['websites', 'seo-performance'],
+  },
+  {
+    slug: 'saathi', name: 'Saathi', tag: 'AI Agent', device: 'phone', ...shots('saathi'),
+    oneLine: 'A student agent in one WhatsApp chat: deadline reminders, tracker updates and drafts, with a Yes/Edit/No card before every action.',
+    live: 'https://saathi.143.lat/', code: 'https://github.com/latharrr/nextgen-hackathon-saathi', note: '1st rank, AI for Education, NextGen AI Hackathon 2026', services: ['ai-agents', 'apps'],
+  },
+  {
     slug: 'tulips-oven', name: 'Website for Tulip’s Oven', tag: 'Website', device: 'laptop', ...shots('tulips-oven'),
     oneLine: 'A fast static site for a home bakery in New Delhi: menu, gallery and a blog for bakery searches.',
     live: 'https://tulipsoven.com', services: ['websites', 'seo-performance'],
@@ -234,21 +190,6 @@ export const PROJECTS: Project[] = [
     live: 'https://yourprofessionals.in', services: ['seo-performance', 'websites'],
   },
   {
-    slug: 'picapool-acquisition-campaign', name: 'Picapool acquisition campaign', tag: 'Growth', device: 'phone', ...shots('picapool-acquisition-campaign'),
-    oneLine: 'Intent landing pages with in-house attribution, so spend is judged per channel.',
-    live: 'https://plan.picapool.tech', services: ['landing-pages'],
-  },
-  {
-    slug: 'picapool-crm-automation', name: 'Picapool CRM automation', tag: 'n8n', device: 'laptop', ...shots('picapool-crm-automation', false),
-    oneLine: 'An n8n pipeline that enriches and scores each lead on arrival, feeding a role-based CRM.',
-    recreated: true, note: 'Internal tool', services: ['n8n-automation', 'whatsapp-email-automation'],
-  },
-  {
-    slug: 'picapool-ai-data-analyst', name: 'Picapool AI data analyst', tag: 'AI Agent', device: 'laptop', ...shots('picapool-ai-data-analyst', false),
-    oneLine: 'Plain-English questions turned into validated, read-only SQL.',
-    recreated: true, note: 'Internal tool, under NDA', services: ['ai-agents'],
-  },
-  {
     slug: 'rumour-mill', name: 'Beyond the Rumour Mill', tag: 'Web App', device: 'laptop', ...shots('rumour-mill'),
     oneLine: 'Placement prep from verified senior experiences. I built the backend, auth, experience and AI modules.',
     live: 'https://clg.143.lat', note: 'Team college project with Harsh and Sundram Singh', services: ['apps'],
@@ -267,36 +208,6 @@ export const PROJECTS: Project[] = [
     slug: 'spraykart', name: 'Spraykart', tag: 'Shopify', device: 'phone', ...shots('spraykart'),
     oneLine: 'A Shopify perfume store. My part: store set-up, catalogue configuration and running it day to day.',
     live: 'https://www.spraykart.com', note: 'Team work with Spraykart LLP', services: ['shopify'],
-  },
-  {
-    slug: 'saathi', name: 'Saathi', tag: 'AI Agent', device: 'phone', ...shots('saathi'),
-    oneLine: 'A student agent in one WhatsApp chat: deadline reminders, tracker updates and drafts, with a Yes/Edit/No card before every action.',
-    live: 'https://saathi.143.lat/', code: 'https://github.com/latharrr/nextgen-hackathon-saathi', note: '1st rank, AI for Education, NextGen AI Hackathon 2026', services: ['ai-agents', 'apps'],
-  },
-  {
-    slug: 'sunstar-scales', name: 'Sunstar Systems', tag: 'Website', device: 'laptop', ...shots('sunstar-scales'),
-    oneLine: 'A product catalogue site for a weighing-scale maker in Bahadurgarh: platform, counter and crane scales with specs.',
-    live: 'https://sunstar-scales.vercel.app/', services: ['websites', 'seo-performance'],
-  },
-  {
-    slug: 'meridian', name: 'Meridian', tag: 'Web', device: 'laptop', ...shots('meridian'),
-    oneLine: 'A scroll-driven 3D flight from launch pad to Neptune, with live mission readouts.',
-    live: 'https://meridian-peach-psi.vercel.app/', code: 'https://github.com/latharrr/Meridian-website', note: 'Concept site, needs WebGL 2', services: ['websites'],
-  },
-  {
-    slug: 'second-crack', name: 'Second Crack Coffee', tag: 'Website', device: 'laptop', ...shots('second-crack'),
-    oneLine: 'A scroll-driven concept site for a Delhi coffee roaster: split the cherry, then pick a bag.',
-    live: 'https://second-crack.vercel.app/', code: 'https://github.com/latharrr/second-crack-website', note: 'Concept site, sample products', services: ['websites'],
-  },
-  {
-    slug: 'portfolio', name: 'Deepanshu Lathar', tag: 'Website', device: 'laptop', ...shots('portfolio'),
-    oneLine: 'My own site: the work, the numbers behind it and how I build.',
-    live: 'https://deepanshulathar.com/', services: ['websites'],
-  },
-  {
-    slug: 'sola', name: 'Sola', tag: 'Website', device: 'laptop', ...shots('sola'),
-    oneLine: 'A cinematic scroll site for a fictional freelancer bank that splits tax and savings the moment money lands.',
-    live: 'https://sola.143.lat/', code: 'https://github.com/latharrr/labs-sola-website', note: 'Concept, fictional bank', services: ['websites'],
   },
 ];
 export const getProject = (slug: string) => PROJECTS.find(p => p.slug === slug)!;

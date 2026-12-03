@@ -46,5 +46,5 @@ Checks: `node tools/qa-home.mjs <base> <out> <w> <h>` (section shots, layout shi
 - Prices in `src/content/site.ts` (`PRICING`) are drafts. Payment terms and timelines in `FAQ` too.
 - `CONTACT.cal` is a guessed Cal.com link.
 - Testimonials were removed. Add a section back only with real, approved quotes.
-- Picapool numbers in `work.ts` say "Shared once Picapool signs off". The Picapool CRM, the AI analyst and the LinkedIn autopilot show recreated UIs (labelled "Recreated UI"); swap in real screens by replacing their `desktop.webp`.
+- The LinkedIn autopilot shows a recreated UI (labelled "Recreated UI"); swap in a real screen by replacing its `desktop.webp`.
 - `hello@deepanshulathar.com` must exist as a mailbox.

@@ -7,7 +7,7 @@ export type ServicePage = {
   intro: string[]; // the problem
   deliverables: string[];
   sections: { h2: string; body: string[] }[];
-  caseStudy: { work?: string; title: string; body: string };
+  caseStudy?: { work?: string; title: string; body: string }; // omitted: no project to show yet
   process: string[];
   priceKey: string; // matches PRICING name
   faq: { q: string; a: string }[];
@@ -207,11 +207,6 @@ export const SERVICES: Service[] = [
           ],
         },
       ],
-      caseStudy: {
-        work: 'picapool-crm-automation',
-        title: 'Picapool CRM automation',
-        body: 'An n8n pipeline that enriches new prospects, scores them and writes them into the CRM with role-based access, alongside automated daily KPI digests for the team.',
-      },
       process: [
         'Discovery call and a walk through your current process',
         'Proposal with the workflows, triggers and alerts listed',
@@ -274,9 +269,8 @@ export const SERVICES: Service[] = [
         },
       ],
       caseStudy: {
-        work: 'picapool-crm-automation',
-        title: 'Picapool CRM and WhatsApp dashboard',
-        body: 'For Picapool I built the CRM, the n8n workflows behind it and a WhatsApp Business API dashboard, so campaign leads were followed up on WhatsApp from one place.',
+        title: 'Saathi',
+        body: 'A student agent built for one WhatsApp chat: deadline reminders, tracker updates and drafts, with a Yes/Edit/No card before every action. It took 1st rank in AI for Education at the NextGen AI Hackathon 2026.',
       },
       process: [
         'Discovery call to list the messages you send by hand today',
@@ -381,16 +375,16 @@ export const serviceHref = (s: Service) => `/services/${s.slug}`;
 // An empty list hides the preview: no project, no picture.
 export const SERVICE_PROJECTS: Record<string, string[]> = {
   shopify: ['spraykart'],
-  'ai-agents': ['linkedin-autopilot', 'picapool-ai-data-analyst'],
-  'n8n-automation': ['picapool-crm-automation'],
-  'whatsapp-email-automation': ['picapool-crm-automation'],
+  'ai-agents': ['linkedin-autopilot', 'saathi'],
+  'n8n-automation': [],
+  'whatsapp-email-automation': ['saathi'],
   '3d-websites': [],
   websites: ['tulips-oven', 'yourprofessionals'],
-  'landing-pages': ['picapool-acquisition-campaign'],
+  'landing-pages': [],
   apps: ['gapl', 'sangsafar', 'rumour-mill'],
   'seo-performance': ['yourprofessionals'],
-  scraping: ['picapool-crm-automation'],
-  'workflow-optimisation': ['picapool-crm-automation'],
+  scraping: [],
+  'workflow-optimisation': [],
   'payments-booking': [],
   maintenance: [],
 };
