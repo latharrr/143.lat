@@ -11,6 +11,7 @@ import { getProject } from '@/content/work';
 import { Clay, ClayItem } from '@/components/clay/Clay';
 import { Magnetic } from '@/components/ui/Magnetic';
 import { Browser, Phone } from './Mockups';
+import { Clip, useClips } from '@/components/ui/Clip';
 
 const KNOT: ClayItem[] = [{ kind: 'knot', at: [0, 0], size: 0.34, tilt: [0.6, 0, 0.3] }];
 
@@ -22,17 +23,18 @@ const MOCKS: Record<Group, Mock[]> = {
   AI: [['rumour-mill', 'browser', 0.7, 'm1', '/work/rumour-mill/ask.webp'], ['linkedin-autopilot', 'browser', 1.5, 'm3']],
   Grow: [['yourprofessionals', 'browser', 0.7, 'm1'], ['tulips-oven', 'phone', 1.6, 'm2']],
 };
+const PLAY: Group[] = ['Build']; // cards whose screens loop their project clip (public/cards lg- / tall-)
 const host = (u?: string) => (u ? u.replace(/^https?:\/\/(www\.)?/, '') : 'internal tool');
 
-function Screen({ m }: { m: Mock }) {
+function Screen({ m, play }: { m: Mock; play: boolean }) {
   const [slug, frame, depth, cls, img] = m;
   const p = getProject(slug);
   const tag = p.recreated ? <span className="mk-tag">Recreated UI</span> : null;
   return (
     <div className={`sc-mock ${cls}`} data-depth={depth}>
       {frame === 'phone'
-        ? <Phone src={p.mobile!} />
-        : <Browser src={img ?? p.desktop} url={img ? `${host(p.live)}/ask` : host(p.live)} />}
+        ? (play ? <Phone><Clip kind="tall" slug={slug} /></Phone> : <Phone src={p.mobile!} />)
+        : <Browser src={img ?? p.desktop} url={img ? `${host(p.live)}/ask` : host(p.live)}>{play && !img ? <Clip kind="lg" slug={slug} /> : undefined}</Browser>}
       <span className="sc-mock-cap">{p.name.replace('Website for ', '')}{img ? ' · AI module' : ''}{tag}</span>
     </div>
   );
@@ -42,6 +44,7 @@ export function ServicesShowcase() {
   const root = useRef<HTMLDivElement>(null);
   const progress = useRef(0);
   const n = GROUPS.length;
+  useClips(root);
 
   // Pin = n card segments + 1 curtain segment, during which the light section (pulled up by -100vh in CSS)
   // slides over the still-pinned stage while it scales to 0.95 and dims to 60%.
@@ -129,7 +132,7 @@ export function ServicesShowcase() {
                       ))}
                     </ul>
                   </div>
-                  <div className="sc-mocks" aria-hidden>{MOCKS[g.name].map(m => <Screen key={m[0] + m[3]} m={m} />)}</div>
+                  <div className="sc-mocks" aria-hidden>{MOCKS[g.name].map(m => <Screen key={m[0] + m[3]} m={m} play={PLAY.includes(g.name)} />)}</div>
                   <div className="sc-shade" aria-hidden />
                 </div>
               ))}

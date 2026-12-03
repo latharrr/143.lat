@@ -36,6 +36,8 @@ const CLIPS = [
   ['port', 'sangsafar', null, { dy: 900 }],
   ['tall', 'spraykart', 'https://www.spraykart.com', { dy: 760, sel: 'a[href*="/products/"]' }],
   ['tall', 'sangsafar', null, { dy: 900 }],
+  ['land', 'spraykart', 'https://www.spraykart.com', { dy: 760, sel: 'a[href*="/products/"]' }], // services stack Build card (lg cut)
+  ['tall', 'tulips-oven', 'https://www.tulipsoven.com', { dy: 700 }], // services stack Build card phone
   ['port', 'saathi', 'https://saathi.143.lat/', { dy: 700 }],
   ['port', 'sola', 'https://sola.143.lat/', { dy: 700 }],
   ['port', 'portfolio', 'https://deepanshulathar.com/', { dy: 320, settle: 9000 }],
