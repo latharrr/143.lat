@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import Script from "next/script";
 import { Poppins, Gloock } from 'next/font/google';
 import { Shell } from '@/components/shell/Shell';
 import { Footer } from '@/components/shell/Footer';
@@ -65,6 +66,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Shell />
         <main id="main">{children}</main>
         <Footer />
+        <Script src="https://www.googletagmanager.com/gtag/js?id=G-5ZN68239JM" strategy="afterInteractive" />
+        <Script src="/ga-init.js" strategy="afterInteractive" />
       </body>
     </html>
   );
