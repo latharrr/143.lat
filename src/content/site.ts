@@ -1,4 +1,4 @@
-// Single source for contact links, pricing, process, FAQ and proof.
+// Single source for contact links, process, FAQ and proof.
 // Anything marked DRAFT needs Deepanshu's sign-off before launch (see README "Before launch").
 
 export const SITE = {
@@ -46,15 +46,6 @@ export const PROCESS = [
   { title: 'Support', body: 'Two weeks of free fixes after launch, then an optional monthly retainer.' },
 ];
 
-export const PRICING = [
-  { name: 'Landing page', from: 15000, unit: '', note: 'One page, copy help, analytics, live in about a week.' },
-  { name: 'Business website', from: 50000, unit: '', note: 'Up to 8 pages, CMS or blog, SEO set-up, contact and WhatsApp.' },
-  { name: 'Shopify store', from: 45000, unit: '', note: 'Theme set-up, catalogue, payments, shipping and launch checklist.' },
-  { name: 'Automation setup', from: 30000, unit: '', note: 'One n8n, WhatsApp or email workflow, end to end, documented.' },
-  { name: 'AI agent', from: 40000, unit: ' one-time', note: 'One agent with tools, guardrails, human approval and logs.', alt: 'or a monthly plan, quoted on call' },
-  { name: 'Monthly retainer', from: 10000, unit: '/month', note: 'Updates, monitoring, small features and a same-week response.' },
-];
-
 export type Logo = { name: string; src: string; w: number; h: number; href: string }; // w/h = SVG viewBox size (intrinsic ratio)
 
 export const PROOF = {
@@ -92,4 +83,3 @@ export const FAQ = [
   },
 ];
 
-export const inr = (n: number) => '₹' + n.toLocaleString('en-IN');

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { GROUPS, SERVICES } from '@/content/services';
-import { PRICING, inr } from '@/content/site';
+import { Quote } from '@/components/home/Blocks';
 import { Title, Lines, Reveal } from '@/components/ui/Reveal';
 
 export const metadata: Metadata = {
@@ -34,10 +34,7 @@ export default function Services() {
           </div>
         </Reveal>
       ))}
-      <section className="block" aria-label="Starting prices">
-        <h2 className="block-title">Starting prices</h2>
-        <ul className="price-inline">{PRICING.map(p => <li key={p.name}><b>{p.name}</b> from {inr(p.from)}{p.unit}</li>)}</ul>
-      </section>
+      <Quote />
     </div>
   );
 }

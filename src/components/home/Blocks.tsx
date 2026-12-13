@@ -1,7 +1,8 @@
-// 7–9 + FAQ: process, pricing, proof and FAQ blocks (server components with light reveals).
+// 7–9 + FAQ: process, quote, proof and FAQ blocks (server components with light reveals).
 import Link from 'next/link';
 import { Reveal, Lines } from '@/components/ui/Reveal';
-import { CONTACT, FAQ, PRICING, PROCESS, PROOF, inr } from '@/content/site';
+import { FAQ, PROCESS, PROOF } from '@/content/site';
+import { Magnetic } from '@/components/ui/Magnetic';
 import { CountUp } from '@/components/ui/CountUp';
 
 export function Process() {
@@ -22,21 +23,15 @@ export function Process() {
   );
 }
 
-export function Pricing() {
+// No public prices: every project is quoted to its scope. Used on the home page and the services index.
+export function Quote() {
   return (
-    <Reveal as="section" className="block pricing" aria-label="Pricing" id="pricing">
-      <Lines as="h2" className="block-title">Starting from. Fixed once we agree scope.</Lines>
-      <div className="price-grid">
-        {PRICING.map(p => (
-          <article key={p.name} className="price rv">
-            <h3>{p.name}</h3>
-            <p className="price-n"><small>from</small> {inr(p.from)}<small>{p.unit}</small></p>
-            {'alt' in p && <p className="price-alt">{p.alt}</p>}
-            <p>{p.note}</p>
-          </article>
-        ))}
+    <Reveal as="section" className="block quote" aria-label="Get a quote">
+      <Lines as="h2" className="block-title">Every project is quoted to its scope.</Lines>
+      <div className="quote-row rv">
+        <p>Tell me what you need. You get a fixed price and a timeline in writing within 48 hours.</p>
+        <Magnetic><Link className="btn btn-lav" href="/contact" data-title="Contact">Get a quote</Link></Magnetic>
       </div>
-      <p className="rv fine">Prices exclude GST and third-party costs such as hosting, Shopify plans, WhatsApp conversation fees and AI usage. <a className="u" href={CONTACT.cal} target="_blank" rel="noopener">Get an exact quote in 48 hours.</a></p>
     </Reveal>
   );
 }

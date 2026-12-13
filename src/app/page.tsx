@@ -3,7 +3,7 @@ import { Manifesto } from '@/components/home/Manifesto';
 import { ServicesShowcase } from '@/components/home/ServicesShowcase';
 import { ServiceList } from '@/components/home/ServiceList';
 import { WorkCarousel } from '@/components/home/WorkCarousel';
-import { Process, Pricing, Proof, Faq, faqJsonLd } from '@/components/home/Blocks';
+import { Process, Quote, Proof, Faq, faqJsonLd } from '@/components/home/Blocks';
 import { FAQ } from '@/content/site';
 
 export default function Home() {
@@ -17,7 +17,7 @@ export default function Home() {
         <ServiceList />
         <WorkCarousel />
         <Process />
-        <Pricing />
+        <Quote />
         <Proof />
         <Faq />
       </div>

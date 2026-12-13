@@ -9,7 +9,6 @@ export type ServicePage = {
   sections: { h2: string; body: string[] }[];
   caseStudy?: { work?: string; title: string; body: string }; // omitted: no project to show yet
   process: string[];
-  priceKey: string; // matches PRICING name
   faq: { q: string; a: string }[];
 };
 
@@ -18,7 +17,6 @@ export type Service = {
   name: string; // used in the big list
   group: Group;
   short: string;
-  priceKey?: string; // short services: PRICING name for the starting price (none = quoted on call)
   page?: ServicePage; // full page; others get the short page
 };
 
@@ -39,7 +37,7 @@ export const SERVICES: Service[] = [
       h1: 'Shopify Store Development for D2C Brands in India',
       metaTitle: 'Shopify Store Development in India | Deepanshu Lathar',
       metaDescription:
-        'Shopify stores for Indian D2C brands: theme set-up, catalogue, Razorpay or Shopify Payments, shipping, COD rules, WhatsApp updates and a launch checklist. From ₹30,000.',
+        'Shopify stores for Indian D2C brands: theme set-up, catalogue, Razorpay or Shopify Payments, shipping, COD rules, WhatsApp updates and a launch checklist.',
       intro: [
         'Most Indian D2C brands do not need a custom website. They need a Shopify store that is set up properly: products that are easy to find, a checkout that works on a ₹10,000 phone over patchy 4G, and the boring parts (GST, shipping zones, COD limits, return rules) configured before the first order lands.',
         'What usually goes wrong is the gap between “the theme looks nice” and “the store runs itself”. Variants are entered by hand, every courier update becomes a WhatsApp message someone types, abandoned carts are never followed up, and the store gets slower with each app. I close that gap.',
@@ -86,7 +84,6 @@ export const SERVICES: Service[] = [
         'Test orders on real phones, then launch',
         'Two weeks of fixes, then an optional retainer',
       ],
-      priceKey: 'Shopify store',
       faq: [
         { q: 'Do I need Shopify Plus?', a: 'Almost never at the start. The Basic or Shopify plan covers most Indian D2C brands until they are doing serious monthly volume.' },
         { q: 'Can you move my store from WooCommerce?', a: 'Yes. Products, customers and order history can be migrated, and old URLs are redirected so you keep your Google rankings.' },
@@ -104,7 +101,7 @@ export const SERVICES: Service[] = [
       h1: 'Custom AI Agents for Businesses in India',
       metaTitle: 'Custom AI Agent Development in India | Deepanshu Lathar',
       metaDescription:
-        'Custom AI agents that research, write, answer questions over your data and act in your tools, with guardrails, human approval and logs. Built on Claude, OpenAI and open models. From ₹40,000.',
+        'Custom AI agents that research, write, answer questions over your data and act in your tools, with guardrails, human approval and logs. Built on Claude, OpenAI and open models.',
       intro: [
         'Most “AI agents” sold to small businesses are a chatbot with a prompt. They sound clever in a demo and then invent a refund policy in front of a customer. A useful agent is smaller and stricter than that: it has a narrow job, real tools, rules it cannot break, and a person who approves anything that matters.',
         'I build agents like that. They read from your actual data, they check their own output before showing it, and they log every step so you can see why they did what they did.',
@@ -153,7 +150,6 @@ export const SERVICES: Service[] = [
         'Launch with approval steps and logs switched on',
         'Monthly review of quality and cost',
       ],
-      priceKey: 'AI agent',
       faq: [
         { q: 'Will the agent make things up?', a: 'Models can, so the agent is built not to rely on trust. Answers come from your data, numbers are checked against sources, and anything public waits for human approval.' },
         { q: 'Is my data used to train the model?', a: 'No. I use API plans whose terms exclude training on your data, and sensitive fields can be masked before they reach a model.' },
@@ -171,7 +167,7 @@ export const SERVICES: Service[] = [
       h1: 'n8n Automation Services for Startups and Small Businesses',
       metaTitle: 'n8n Automation Expert in India | Deepanshu Lathar',
       metaDescription:
-        'n8n workflows that connect your CRM, Sheets, WhatsApp, email and database: lead enrichment, daily KPI digests, onboarding and reporting. Self-hosted or cloud. From ₹20,000.',
+        'n8n workflows that connect your CRM, Sheets, WhatsApp, email and database: lead enrichment, daily KPI digests, onboarding and reporting. Self-hosted or cloud.',
       intro: [
         'In most small teams, somebody spends hours a week copying data from one tool to another: leads from a form into a sheet, the sheet into a CRM, the CRM into a WhatsApp message, and a weekly report that someone builds by hand every Monday.',
         'n8n can do that work for you. It is an open-source automation tool, like Zapier, that you can self-host, so you are not paying per task as you grow. I design, build and document n8n workflows that run quietly in the background and tell you when something needs a human.',
@@ -214,7 +210,6 @@ export const SERVICES: Service[] = [
         'Switch on, monitor the first week of runs',
         'Optional retainer for new workflows and changes',
       ],
-      priceKey: 'Automation setup',
       faq: [
         { q: 'Self-hosted or n8n Cloud?', a: 'Self-hosted is cheaper at volume and keeps data with you; n8n Cloud is easier if you have no server. I set up either.' },
         { q: 'Can my team edit the workflows?', a: 'Yes. n8n is visual, and each workflow comes with notes and a runbook so someone non-technical can follow it.' },
@@ -232,7 +227,7 @@ export const SERVICES: Service[] = [
       h1: 'WhatsApp Automation for Businesses in India',
       metaTitle: 'WhatsApp Business API Automation in India | Deepanshu Lathar',
       metaDescription:
-        'WhatsApp Business API and email automation for Indian businesses: order updates, reminders, lead follow-ups, broadcasts to opted-in customers and a shared inbox. Official API only. From ₹20,000.',
+        'WhatsApp Business API and email automation for Indian businesses: order updates, reminders, lead follow-ups, broadcasts to opted-in customers and a shared inbox. Official API only.',
       intro: [
         'In India your customers live on WhatsApp. They ignore email, they miss calls, but they read WhatsApp within minutes. Most businesses still run it from one phone: a person typing the same order update, appointment reminder or price list fifty times a day, and leads going cold because nobody replied on Sunday.',
         'I set up WhatsApp and email automation on the official WhatsApp Business Platform, so messages go out on their own, replies land in a shared inbox, and your number is never at risk of a ban.',
@@ -279,7 +274,6 @@ export const SERVICES: Service[] = [
         'Launch on a small segment first, then everyone opted in',
         'Monthly report and retainer for new flows',
       ],
-      priceKey: 'Automation setup',
       faq: [
         { q: 'Can I keep using WhatsApp on my phone?', a: 'A number on the API cannot also run in the normal WhatsApp app, so most businesses use a new number for automation or move their main number to a shared inbox.' },
         { q: 'How long does template approval take?', a: 'Usually minutes to a day. I write templates to Meta’s rules so they pass the first time.' },
@@ -297,7 +291,7 @@ export const SERVICES: Service[] = [
       h1: '3D Website Development: Interactive Sites That Still Load Fast',
       metaTitle: '3D Website Development in India | Deepanshu Lathar',
       metaDescription:
-        'Interactive 3D and scroll-animated websites built with Three.js, React Three Fiber and GSAP, kept under a 2.5 s LCP, crawlable by Google and smooth on mid-range phones. From ₹35,000.',
+        'Interactive 3D and scroll-animated websites built with Three.js, React Three Fiber and GSAP, kept under a 2.5 s LCP, crawlable by Google and smooth on mid-range phones.',
       intro: [
         'A 3D website can make a launch feel expensive and memorable. It can also make a page take eight seconds to load, drain a phone battery and hide every word from Google. Most of the 3D sites you see on award galleries are built for a high-end laptop on fast Wi-Fi.',
         'I build 3D and scroll-animated websites for real visitors: the text is real HTML that search engines read, the 3D loads after the page is usable, and phones get a lighter version that still looks intentional. This site is an example: scroll back to the top and watch it.',
@@ -343,7 +337,6 @@ export const SERVICES: Service[] = [
         'Testing on desktop, tablet, a mid-range Android and reduced motion',
         'Launch and two weeks of fixes',
       ],
-      priceKey: 'Business website',
       faq: [
         { q: 'Will a 3D website hurt my SEO?', a: 'Not when it is built this way. The text is server-rendered HTML and the 3D loads after the page is usable, so Google indexes everything.' },
         { q: 'Do I need 3D models made?', a: 'Simple shapes and product stand-ins are built in code. For your actual product, I work from your CAD files or a 3D artist’s models.' },
@@ -353,14 +346,14 @@ export const SERVICES: Service[] = [
     },
   },
   // Services without their own page yet: they link to /services#slug.
-  { slug: 'websites', name: 'Business Websites', group: 'Build', short: 'Fast, clear websites with a CMS, SEO set-up and WhatsApp and booking built in.', priceKey: 'Business website' },
-  { slug: 'landing-pages', name: 'Landing Pages', group: 'Build', short: 'One page, one offer, one action. Built to turn ad and outreach traffic into calls.', priceKey: 'Landing page' },
+  { slug: 'websites', name: 'Business Websites', group: 'Build', short: 'Fast, clear websites with a CMS, SEO set-up and WhatsApp and booking built in.' },
+  { slug: 'landing-pages', name: 'Landing Pages', group: 'Build', short: 'One page, one offer, one action. Built to turn ad and outreach traffic into calls.' },
   { slug: 'apps', name: 'Web Apps', group: 'Build', short: 'Dashboards, portals and internal tools on Next.js and Supabase.' },
-  { slug: 'scraping', name: 'Scraping', group: 'Automate', short: 'Lead lists, price tracking and market data pulled on a schedule, cleaned and delivered to a sheet.', priceKey: 'Automation setup' },
-  { slug: 'workflow-optimisation', name: 'Workflow Optimisation', group: 'Automate', short: 'A review of how work moves through your team, and the two or three changes that save the most hours.', priceKey: 'Automation setup' },
+  { slug: 'scraping', name: 'Scraping', group: 'Automate', short: 'Lead lists, price tracking and market data pulled on a schedule, cleaned and delivered to a sheet.' },
+  { slug: 'workflow-optimisation', name: 'Workflow Optimisation', group: 'Automate', short: 'A review of how work moves through your team, and the two or three changes that save the most hours.' },
   { slug: 'seo-performance', name: 'SEO & Performance', group: 'Grow', short: 'Technical SEO, Core Web Vitals, schema and content structure that gets you found.' },
   { slug: 'payments-booking', name: 'Payments & Booking', group: 'Grow', short: 'Razorpay, UPI links, Cal.com and booking flows that confirm themselves on WhatsApp.' },
-  { slug: 'maintenance', name: 'Maintenance', group: 'Grow', short: 'A monthly retainer for updates, monitoring, backups and small features.', priceKey: 'Monthly retainer' },
+  { slug: 'maintenance', name: 'Maintenance', group: 'Grow', short: 'A monthly retainer for updates, monitoring, backups and small features.' },
 ];
 
 
