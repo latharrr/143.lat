@@ -48,13 +48,11 @@ export default async function CaseStudy({ params }: P) {
 
       <article className="prose">
         <section id="problem" aria-labelledby="h-problem">
-          <p className="eyebrow">01 · Problem</p>
           <h2 id="h-problem">The problem</h2>
           {w.problem.map((t, i) => <Lines key={i}>{t}</Lines>)}
         </section>
         <Diamond />
         <section id="build" aria-labelledby="h-build">
-          <p className="eyebrow">02 · Build</p>
           <h2 id="h-build">What I built</h2>
           {w.built.map((t, i) => <Lines key={i}>{t}</Lines>)}
           {w.stack.length > 0 && (
@@ -67,7 +65,6 @@ export default async function CaseStudy({ params }: P) {
         {w.strip && <><Diamond /><ImageStrip images={w.strip} alt={w.title} /></>}
         <Diamond />
         <Reveal as="section" id="result" aria-labelledby="h-result" stagger={0.05}>
-          <p className="eyebrow rv">03 · Result</p>
           <h2 id="h-result" className="rv">Result</h2>
           <table className="results">
             <tbody>
@@ -87,7 +84,7 @@ export default async function CaseStudy({ params }: P) {
       </article>
 
       <Link href={`/work/${next.slug}`} className="next-case" data-title={next.word} data-cursor="View">
-        <span className="eyebrow">Next case study</span>
+        <span className="next-label">Next case study</span>
         <span className="next-word">{next.word}</span>
       </Link>
       <PillSwitcher items={[{ id: 'problem', label: 'Problem' }, { id: 'build', label: 'Build' }, { id: 'result', label: 'Result' }]} />

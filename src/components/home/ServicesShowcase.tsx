@@ -1,21 +1,19 @@
 'use client';
-// 3. SERVICES STACK — pinned stage, 4 cards (Build, Automate, AI, Grow) + 1 curtain segment.
-// Card k owns scroll segment [k, k+1). Around each boundary the next card slides up over the current one while
-// the current one scales to 0.9 and dims; the counter digit rolls, title + list stagger in. Screenshots parallax
-// at their own depth (data-depth) and tilt toward the mouse. Phones / reduced motion: cards in a column.
-import { useRef } from 'react';
+// 3. SERVICES — one stage, four tabs (Build, Automate, AI, Grow). No pin: the section is one screen tall.
+// While it's on screen the tabs advance on their own: the active word fills with ink like a progress bar. Hovering the
+// stage pauses it; picking a tab yourself stops autoplay for good (WCAG 2.2.2).
+// A new scene wipes up over the old one (clip-path) and its screens rise in. Screens tilt toward the mouse and drift
+// with scroll at their own depth. Reduced motion: no autoplay, instant switch.
+import { useRef, useState } from 'react';
 import Link from 'next/link';
-import { gsap, useGSAP, ScrollTrigger, usePinScenes, fadeIn, lowPower, MQ, EASE } from '@/lib/motion';
+import { gsap, useGSAP, ScrollTrigger, isReduced, lowPower, MQ, EASE } from '@/lib/motion';
 import { GROUPS, SERVICES, serviceHref, type Group } from '@/content/services';
 import { getProject } from '@/content/work';
-import { Clay, ClayItem } from '@/components/clay/Clay';
 import { Magnetic } from '@/components/ui/Magnetic';
 import { Browser, Phone } from './Mockups';
 import { Clip, useClips } from '@/components/ui/Clip';
 
-const KNOT: ClayItem[] = [{ kind: 'knot', at: [0, 0], size: 0.34, tilt: [0.6, 0, 0.3] }];
-
-// Screens per card: [project slug, frame, depth, position class, optional screenshot override].
+// Screens per scene: [project slug, frame, depth, position class, optional screenshot override].
 type Mock = [string, 'browser' | 'phone', number, string, string?];
 const MOCKS: Record<Group, Mock[]> = {
   Build: [['sola', 'browser', 0.8, 'm1'], ['spraykart', 'browser', 1.0, 'm4'], ['second-crack', 'browser', 1.3, 'm3'], ['tulips-oven', 'phone', 1.6, 'm2']], // m4 is desktop-only
@@ -23,9 +21,9 @@ const MOCKS: Record<Group, Mock[]> = {
   AI: [['rumour-mill', 'browser', 0.7, 'm1', '/work/rumour-mill/ask.webp'], ['linkedin-autopilot', 'browser', 1.5, 'm3']],
   Grow: [['yourprofessionals', 'browser', 0.7, 'm1'], ['tulips-oven', 'phone', 1.6, 'm2']],
 };
-// Cards whose screens loop their project clip (public/cards land- / tall-). Only the card in front plays: the one
-// beneath stays visible while the next slides over it, and decoding both would double the video work.
+// Scenes whose screens loop their project clip (public/cards land- / tall-). Only the visible scene plays.
 const PLAY: Group[] = ['Build', 'Automate'];
+const STEP = 7; // seconds per tab while autoplaying
 const host = (u?: string) => (u ? u.replace(/^https?:\/\/(www\.)?/, '') : 'internal tool');
 
 function Screen({ m, play }: { m: Mock; play: boolean }) {
@@ -44,44 +42,57 @@ function Screen({ m, play }: { m: Mock; play: boolean }) {
 
 export function ServicesShowcase() {
   const root = useRef<HTMLDivElement>(null);
-  const progress = useRef(0);
+  const [cur, setCur] = useState(0);
+  const curRef = useRef(0);
+  const prev = useRef(0);
+  const auto = useRef<gsap.core.Tween | null>(null);
+  const manual = useRef(false);
   const n = GROUPS.length;
-  const cur = useRef(0); // card in front
-  const sync = useClips(root, v => v.closest('.sc-scene') === root.current!.querySelectorAll('.sc-scene')[cur.current]);
-  const front = (k: number) => { if (cur.current !== k) { cur.current = k; sync.current(); } };
+  const sync = useClips(root, v => v.closest('.sc-scene') === root.current!.querySelectorAll('.sc-scene')[curRef.current]);
+  const go = (k: number, user = false) => { if (user) manual.current = true; curRef.current = ((k % n) + n) % n; setCur(curRef.current); };
 
-  // Pin = n card segments + 1 curtain segment, during which the light section (pulled up by -100vh in CSS)
-  // slides over the still-pinned stage while it scales to 0.95 and dims to 60%.
-  usePinScenes(root, n + 1, tl => {
-    const cards = gsap.utils.toArray<HTMLElement>('.sc-scene', root.current);
-    gsap.set(cards.slice(1), { yPercent: 104 });
-    const lp = lowPower();
-    cards.forEach((card, k) => {
-      // Parallax: every screen drifts upward through its card's whole time on screen, deeper = further (not on low power).
-      if (!lp) card.querySelectorAll<HTMLElement>('.sc-mock').forEach(m => {
-        const d = Number(m.dataset.depth);
-        tl.fromTo(m, { y: 45 * d }, { y: -45 * d, duration: k ? 1.6 : 1.3 }, k ? k - 0.3 : 0);
-      });
-      const next = cards[k + 1];
-      if (!next) return;
-      const b = k + 1; // boundary: next card fully in place
-      tl.to(next, { yPercent: 0, duration: 0.45, ease: 'power2.inOut' }, b - 0.45)
-        .to(card, { scale: 0.9, duration: 0.45, ease: 'power2.inOut' }, b - 0.45)
-        .to(card.querySelector('.sc-shade'), { opacity: 0.55, duration: 0.45 }, b - 0.45)
-        .fromTo(next.querySelector('.sc-num-roll span'), { yPercent: 100 }, { yPercent: 0, duration: 0.18, ease: EASE.reveal }, b - 0.15)
-        .fromTo(next.querySelector('h3 span'), { yPercent: 105 }, { yPercent: 0, duration: 0.22, ease: EASE.reveal }, b - 0.2)
-        .fromTo(next.querySelectorAll('.sc-copy li'), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.14, stagger: 0.035, ease: EASE.reveal }, b - 0.1);
-    });
-    tl.to('.sc-inner', { scale: 0.95, duration: 1 }, n).to('.sc-dim', { opacity: 0.4, duration: 1 }, n);
-  }, { vhPerScene: 100, onUpdate: p => { progress.current = p; front(Math.min(n - 1, Math.floor(p * (n + 1) + 0.3))); }, when: MQ.full });
+  // Scene change: wipe the new scene up over the old one, then fill the new tab's word (--p 0 → 1).
+  useGSAP(() => {
+    const el = root.current!;
+    const scenes = gsap.utils.toArray<HTMLElement>('.sc-scene', el);
+    const tabs = gsap.utils.toArray<HTMLElement>('.sc-tab', el);
+    const from = prev.current;
+    prev.current = cur;
+    sync.current();
+    gsap.set(tabs, { '--p': 0 });
+    scenes.forEach((s, k) => gsap.set(s, { zIndex: k === cur ? 2 : k === from ? 1 : 0 }));
+    if (from !== cur && !isReduced()) {
+      const s = scenes[cur];
+      gsap.timeline({ onComplete: () => gsap.set(scenes[from], { zIndex: 0 }) })
+        .fromTo(s, { clipPath: 'inset(100% 0% 0% 0% round 16px)' }, { clipPath: 'inset(0% 0% 0% 0% round 16px)', duration: 0.9, ease: 'expo.inOut' })
+        .fromTo(s.querySelectorAll('.sc-mock > .mk'), { y: 90, rotation: 2 }, { y: 0, rotation: 0, duration: 1.1, stagger: 0.07, ease: EASE.reveal }, 0.25)
+        .fromTo(s.querySelectorAll('.sc-copy > *, .sc-copy li'), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.05, ease: EASE.reveal }, 0.35);
+    }
+    auto.current?.kill();
+    if (isReduced() || manual.current) { gsap.set(tabs[cur], { '--p': 1 }); return; }
+    auto.current = gsap.to(tabs[cur], { '--p': 1, duration: STEP, ease: 'none', paused: !el.dataset.live || el.matches(':hover'), onComplete: () => go(cur + 1) });
+  }, { scope: root, dependencies: [cur] });
 
   useGSAP(() => {
     const el = root.current!;
+    // Autoplay only while the stage is on screen and not hovered.
+    const run = (on: boolean) => { if (on) el.dataset.live = '1'; else delete el.dataset.live; if (auto.current) auto.current.paused(!on || el.matches(':hover')); };
+    ScrollTrigger.create({ trigger: el, start: 'top 70%', end: 'bottom 30%', onToggle: t => run(t.isActive) });
+    const pause = () => auto.current?.pause();
+    const resume = () => { if (el.dataset.live) auto.current?.resume(); };
+    const frame = el.querySelector<HTMLElement>('.sc-box')!;
+    frame.addEventListener('pointerenter', pause);
+    frame.addEventListener('pointerleave', resume);
+
     gsap.matchMedia(el).add(MQ.full, () => {
-      // First card: list staggers in as the stage arrives (later cards stagger inside the pinned timeline).
-      gsap.from(el.querySelectorAll('.sc-scene:first-child .sc-copy li'), { y: 18, opacity: 0, duration: 0.8, stagger: 0.06, ease: EASE.reveal, scrollTrigger: { trigger: el, start: 'top 60%', once: true } });
-      // Mouse: screens tilt toward the pointer, deeper screens shift further. Fine pointers only.
-      if (!matchMedia('(hover: hover)').matches || lowPower()) return;
+      if (lowPower()) return;
+      // Depth drift with scroll, deeper screens further.
+      gsap.utils.toArray<HTMLElement>('.sc-mock', el).forEach(m => {
+        const d = Number(m.dataset.depth);
+        gsap.fromTo(m, { y: 40 * d }, { y: -40 * d, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
+      });
+      if (!matchMedia('(hover: hover)').matches) return;
+      // Mouse: screens tilt toward the pointer, deeper screens shift further.
       const groups = gsap.utils.toArray<HTMLElement>('.sc-mocks', el).map(g => ({
         rx: gsap.quickTo(g, 'rotationX', { duration: 0.8, ease: 'power3.out' }),
         ry: gsap.quickTo(g, 'rotationY', { duration: 0.8, ease: 'power3.out' }),
@@ -95,61 +106,53 @@ export function ServicesShowcase() {
       el.addEventListener('pointermove', move);
       return () => el.removeEventListener('pointermove', move);
     });
-    // Phones: sticky cards stack (CSS); as the next card slides over, the one beneath scales to 0.92 and dims.
-    // Each card's counter rolls and its list staggers in as it arrives. The knot spins with the column's progress.
-    gsap.matchMedia(el).add(MQ.lite, () => {
-      const cards = gsap.utils.toArray<HTMLElement>('.sc-scene', el);
-      cards.forEach((s, k) => {
-        gsap.from(s.querySelectorAll('.sc-mock, .sc-copy li'), { y: 32, opacity: 0, stagger: 0.06, duration: 0.9, ease: EASE.reveal, scrollTrigger: { trigger: s, start: 'top 80%', once: true } });
-        gsap.from(s.querySelector('.sc-num-roll span'), { yPercent: 100, duration: 0.6, ease: EASE.reveal, scrollTrigger: { trigger: s, start: 'top 80%', once: true } });
-        ScrollTrigger.create({ trigger: s, start: 'top 50%', onEnter: () => front(k), onLeaveBack: () => front(Math.max(0, k - 1)) });
-        const next = cards[k + 1];
-        if (!next) return;
-        gsap.timeline({ scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top+=80', scrub: true } })
-          .to(s, { scale: 0.92, ease: 'none' }, 0)
-          .to(s.querySelector('.sc-shade'), { opacity: 0.5, ease: 'none' }, 0);
-      });
-      ScrollTrigger.create({ trigger: el.querySelector('.sc-box'), start: 'top bottom', end: 'bottom top', onUpdate: t => (progress.current = t.progress) });
-    });
-    gsap.matchMedia(el).add(MQ.reduced, () => {
-      gsap.utils.toArray<HTMLElement>('.sc-scene', el).forEach(s => fadeIn(s, s));
-    });
+    return () => { frame.removeEventListener('pointerenter', pause); frame.removeEventListener('pointerleave', resume); };
   }, { scope: root });
 
+  // Tabs: ←/→ move between them (WAI-ARIA tabs pattern).
+  const onKey = (e: React.KeyboardEvent) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const k = ((cur + d) % n + n) % n;
+    go(k, true);
+    root.current!.querySelectorAll<HTMLElement>('.sc-tab')[k].focus();
+  };
+
   return (
-    <section className="showcase dark" aria-labelledby="sc-title">
+    <section className="showcase" aria-labelledby="sc-title">
       <div ref={root} className="sc-stage">
-        <div className="sc-inner">
-          <div className="sc-labels">
-            <h2 id="sc-title">From idea to launch. In weeks.</h2>
-            <p>13 services. One developer.</p>
-          </div>
-          <div className="sc-frame">
-            <Clay items={KNOT} progress={progress} spinWithProgress parallax={false} className="sc-knot" />
-            <div className="sc-box">
-              {GROUPS.map((g, i) => (
-                <div key={g.name} className={`sc-scene sc-scene-${g.name.toLowerCase()}`} style={{ ['--k' as string]: i }}>
-                  <div className={`sc-copy ${SERVICES.filter(s => s.group === g.name).length === 1 ? 'is-single' : ''}`}>
-                    <p className="sc-num"><span className="sc-num-roll"><span>0{i + 1}</span></span> / 0{n}</p>
-                    <h3><span>{g.name}</span></h3>
-                    <ul>
-                      {SERVICES.filter(s => s.group === g.name).map(s => (
-                        <li key={s.slug}><Link href={serviceHref(s)} className="u" data-title={s.name}>{s.name}</Link></li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="sc-mocks" aria-hidden>{MOCKS[g.name].map(m => <Screen key={m[0] + m[3]} m={m} play={PLAY.includes(g.name)} />)}</div>
-                  <div className="sc-shade" aria-hidden />
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="sc-coda">
-            <p>One person from first call to launch. You talk to the person who builds it.</p>
-            <Magnetic><Link href="/work" className="btn btn-lav" data-title="Work">View work</Link></Magnetic>
-          </div>
+        <div className="sc-labels">
+          <h2 id="sc-title">From idea to launch. In weeks.</h2>
+          <p>13 services. One developer.</p>
         </div>
-        <div className="sc-dim" aria-hidden />
+        <div className="sc-tabs" role="tablist" aria-label="Services" onKeyDown={onKey}>
+          {GROUPS.map((g, i) => (
+            <button key={g.name} id={`sc-tab-${i}`} className="sc-tab" role="tab" aria-selected={i === cur} aria-controls={`sc-panel-${i}`}
+              tabIndex={i === cur ? 0 : -1} onClick={() => go(i, true)}>
+              {g.name}<b aria-hidden>{g.name}</b><i aria-hidden />
+            </button>
+          ))}
+        </div>
+        <div className="sc-box">
+          {GROUPS.map((g, i) => {
+            const list = SERVICES.filter(s => s.group === g.name);
+            return (
+              <div key={g.name} id={`sc-panel-${i}`} role="tabpanel" aria-labelledby={`sc-tab-${i}`} inert={i !== cur}
+                className={`sc-scene sc-scene-${g.name.toLowerCase()}${i === cur ? ' is-on' : ''}`}>
+                <div className="sc-copy">
+                  <p className="sc-line">{g.line}</p>
+                  <ul>{list.map(s => <li key={s.slug}><Link href={serviceHref(s)} className="u" data-title={s.name}>{s.name}</Link></li>)}</ul>
+                </div>
+                <div className="sc-mocks" aria-hidden>{MOCKS[g.name].map(m => <Screen key={m[0] + m[3]} m={m} play={PLAY.includes(g.name)} />)}</div>
+              </div>
+            );
+          })}
+        </div>
+        <div className="sc-coda">
+          <p>One person from first call to launch. You talk to the person who builds it.</p>
+          <Magnetic><Link href="/work" className="btn btn-lav" data-title="Work">View work</Link></Magnetic>
+        </div>
       </div>
     </section>
   );

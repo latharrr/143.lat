@@ -1,8 +1,8 @@
 'use client';
-// 6. SELECTED WORK — infinite arc over a grain-textured maroon→terracotta orb. Scroll (while pinned), drag (with
-// release inertia), horizontal wheel and ←/→ feed velocity; position lerps to target (friction 0.9) and snaps
-// when idle. The centred card lifts with a shadow over a soft glow; side cards blur slightly. Ring text turns at half speed.
-import { useRef, useState } from 'react';
+// 6. SELECTED WORK — an infinite row of devices on plain paper, the centred project's name set huge behind it.
+// Scroll (while pinned), drag (with release inertia), horizontal wheel and ←/→ feed velocity; position lerps to
+// target (friction 0.9) and snaps when idle. The centred card lifts with a shadow; side cards tilt, shrink and blur.
+import { Fragment, useRef, useState } from 'react';
 import Link from 'next/link';
 import { gsap, useGSAP, ScrollTrigger, useVelocityCarousel, wrapDist, isMobile, isReduced, EASE, lowPower } from '@/lib/motion';
 import { PROJECTS, projectLink, type Project } from '@/content/work';
@@ -36,7 +36,6 @@ function ItemLink({ p, i, onFocus, setRef }: { p: Project; i: number; onFocus: (
 export function WorkCarousel() {
   const root = useRef<HTMLElement>(null);
   const items = useRef<HTMLAnchorElement[]>([]);
-  const ring = useRef<SVGSVGElement>(null);
   const [centre, setCentre] = useState(0);
   const centreRef = useRef(0);
 
@@ -51,9 +50,9 @@ export function WorkCarousel() {
       gsap.set(el, {
         xPercent: -50, yPercent: -50,
         x: `${d * spacing}vw`,
-        y: `${Math.min(d * d, 6) * (m ? 4 : 6) - (1 - a) * 2}vh`, // centre card lifts 2vh
-        rotation: gsap.utils.clamp(-24, 24, d * 12),
-        scale: 1 - a * 0.25,
+        y: `${Math.min(d * d, 4) * (m ? 2 : 3) - (1 - a) * 2}vh`, // shallow arc; centre card lifts 2vh
+        rotation: gsap.utils.clamp(-8, 8, d * 5),
+        scale: 1 - a * 0.22,
         // Hidden items skip the blur and are not painted at all.
         filter: !blur || a < 0.02 || Math.abs(d) > 2.6 ? 'none' : `blur(${(a * blur).toFixed(2)}px)`,
         autoAlpha: Math.abs(d) > 2.6 ? 0 : 1,
@@ -62,9 +61,6 @@ export function WorkCarousel() {
       (el.firstElementChild as HTMLElement).style.opacity = String(1 - a); // lift shadow
       el.tabIndex = Math.abs(d) < 0.5 ? 0 : -1;
     });
-    // Half speed. The whole <svg> turns as one composited layer (same pivot: the viewBox centre is the box centre),
-    // so the ring text is not re-rasterised every frame.
-    if (ring.current) gsap.set(ring.current, { rotation: -pos * (180 / N) });
     const c = ((Math.round(pos) % N) + N) % N;
     if (c !== centreRef.current) { centreRef.current = c; setCentre(c); }
   });
@@ -72,11 +68,11 @@ export function WorkCarousel() {
   // Only the centred project plays its recording; side cards keep their poster.
   useClips(root, v => v.closest('.wc-item') === items.current[centreRef.current]);
 
-  // Info card + glow react to the new centre.
+  // Info + giant name react to the new centre: the name's letters rise out of a mask.
   useGSAP(() => {
     if (isReduced()) return;
     gsap.fromTo('.wi-panel.is-on > *', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.04, ease: EASE.reveal });
-    gsap.fromTo('.wc-glow', { opacity: 0.55, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.9, ease: EASE.reveal });
+    gsap.fromTo('.wn.is-on i', { yPercent: 110 }, { yPercent: 0, duration: 0.8, stagger: 0.018, ease: EASE.reveal });
   }, { scope: root, dependencies: [centre] });
 
   useGSAP(() => {
@@ -137,17 +133,19 @@ export function WorkCarousel() {
 
   return (
     <div className="wc-pin">
-    <section ref={root} className="work light-cream" aria-labelledby="wc-title">
-      <h2 id="wc-title" className="wc-title">Selected work</h2>
-      <div className="wc-blob" aria-hidden>
-        <svg ref={ring} viewBox="-100 -100 200 200">
-          <defs><path id="wc-circle" d="M -84 0 A 84 84 0 1 1 84 0 A 84 84 0 1 1 -84 0" /></defs>
-          <g>
-            <text><textPath href="#wc-circle" textLength="524">WEBSITES · AUTOMATION · AI AGENTS · WEBSITES · AUTOMATION · AI AGENTS ·</textPath></text>
-          </g>
-        </svg>
+    <section ref={root} className="work" aria-labelledby="wc-title">
+      <div className="wc-top">
+        <h2 id="wc-title" className="wc-title">Selected work</h2>
+        <p className="wc-hint">Drag, scroll or use the arrow keys</p>
       </div>
-      <div className="wc-glow" aria-hidden />
+      {/* The centred project's name, huge, behind the devices. Letters are split so they can rise in one by one. */}
+      <div className="wc-names" aria-hidden>
+        {PROJECTS.map((p, i) => (
+          <p key={p.slug} className={`wn${i === centre ? ' is-on' : ''}`}>
+            {p.name.replace('Website for ', '').split(' ').map((w, k) => <Fragment key={k}>{k > 0 && ' '}<span>{[...w].map((ch, j) => <i key={j}>{ch}</i>)}</span></Fragment>)}
+          </p>
+        ))}
+      </div>
       <div className="wc-stage" data-cursor="Drag">
         {PROJECTS.map((w, i) => (
           <ItemLink key={w.slug} p={w} i={i} onFocus={() => car.goTo(i)} setRef={el => { if (el) items.current[i] = el; }} />
@@ -160,7 +158,7 @@ export function WorkCarousel() {
           const l = projectLink(p);
           return (
             <div key={p.slug} className={`wi-panel${i === centre ? ' is-on' : ''}`}>
-              <p className="wi-name">{p.name}{p.recreated && <span className="tag-recreated">Recreated UI</span>}</p>
+              <p className="wi-name"><span className="sr-only">{p.name}</span>{p.recreated && <span className="tag-recreated">Recreated UI</span>}</p>
               <p className="wi-result">{p.oneLine}</p>
               {p.note && <p className="wi-note">{p.note}</p>}
               <ul className="wi-tags">{p.services.map(s => <li key={s}>{getService(s)!.name}</li>)}</ul>
@@ -172,9 +170,8 @@ export function WorkCarousel() {
         })}
       </div>
       <div className="wc-nav">
-        <button onClick={() => car.push(-1)} aria-label="Previous project">←</button>
-        <p className="wc-hint" aria-hidden>Drag or scroll</p>
-        <button onClick={() => car.push(1)} aria-label="Next project">→</button>
+        <button onClick={() => car.push(-1)} aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden><path d="M19 12H5m6-6-6 6 6 6" /></svg></button>
+        <button onClick={() => car.push(1)} aria-label="Next project"><svg viewBox="0 0 24 24" aria-hidden><path d="M5 12h14m-6-6 6 6-6 6" /></svg></button>
       </div>
     </section>
     </div>

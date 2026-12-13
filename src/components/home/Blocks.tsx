@@ -7,7 +7,6 @@ import { CountUp } from '@/components/ui/CountUp';
 export function Process() {
   return (
     <Reveal as="section" className="block process" aria-label="Process">
-      <p className="eyebrow rv">How it works</p>
       <Lines as="h2" className="block-title" >Five steps. No surprises.</Lines>
       <ol className="process-list">
         {PROCESS.map((p, i) => (
@@ -26,7 +25,6 @@ export function Process() {
 export function Pricing() {
   return (
     <Reveal as="section" className="block pricing" aria-label="Pricing" id="pricing">
-      <p className="eyebrow rv">Pricing</p>
       <Lines as="h2" className="block-title">Starting from. Fixed once we agree scope.</Lines>
       <div className="price-grid">
         {PRICING.map(p => (
@@ -45,8 +43,7 @@ export function Pricing() {
 
 export function Proof() {
   return (
-    <Reveal as="section" className="block proof" aria-labelledby="pf-title">
-      <p className="eyebrow rv" id="pf-title">Proof</p>
+    <Reveal as="section" className="block proof" aria-label="Proof">
       <Link href="/work" className="proof-big rv" data-title="Work"><span><CountUp to={PROOF.shipped} suffix="+" /></span> products shipped <em>See the work →</em></Link>
       {/* Static grid on desktop; on phones the row becomes an infinite marquee (second copy is aria-hidden). */}
       <div className="logo-wall rv">
@@ -76,7 +73,6 @@ export function Proof() {
 export function Faq({ items = FAQ, title = 'Questions people ask' }: { items?: { q: string; a: string }[]; title?: string }) {
   return (
     <Reveal as="section" className="block faq" aria-labelledby="faq-title" stagger={0.05}>
-      <p className="eyebrow rv">FAQ</p>
       <h2 id="faq-title" className="block-title rv">{title}</h2>
       <div className="faq-list">
         {items.map(f => (

@@ -6,8 +6,7 @@ import { Year } from './Year';
 
 export function Footer() {
   return (
-    <footer className="foot dark" id="contact-cta">
-      <p className="eyebrow">Next step</p>
+    <footer className="foot" id="contact-cta">
       <h2 className="foot-cta">Got a process eating your time? <em>Let’s automate it.</em></h2>
       <div className="btn-row">
         <Magnetic><a className="btn btn-lav" href={CONTACT.cal} target="_blank" rel="noopener">Book a free call</a></Magnetic>

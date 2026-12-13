@@ -1,17 +1,20 @@
 'use client';
-// 5. BIG SERVICE LIST — the word nearest the viewport centre darkens (scrubbed per word).
-// Desktop hover takes over: the hovered word is the bold one and a preview card (the service's real projects) glides
-// to the side of that row. Leaving a word clears both; leaving the list hands the bold back to scroll.
+// 5. SERVICE INDEX — every service as a row, grouped (Build, Automate, AI, Grow): name, one line, arrow.
+// Rows rise in as the list arrives and their rules draw across. Desktop hover: the row floods with ink from the bottom
+// and a preview card (the service's real projects, cycled) follows the cursor, leaning with its speed.
 // Phones (no hover): tapping a row that has projects opens its preview inline below it; tapping again closes it.
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { gsap, useGSAP, isReduced, isTouch, fadeIn } from '@/lib/motion';
-import { LIST_ORDER, LIST_PREVIEW, getService, serviceHref } from '@/content/services';
+import { gsap, useGSAP, isReduced, isTouch, fadeIn, EASE } from '@/lib/motion';
+import { GROUPS, SERVICES, LIST_PREVIEW, serviceHref } from '@/content/services';
 import { getProject } from '@/content/work';
 import { Clip, useClips } from '@/components/ui/Clip';
 
 // Preview per service: the projects that demonstrate it (cycled while hovered). No project = no preview.
 const SHOTS = [...new Set(Object.values(LIST_PREVIEW).flat())].map(getProject);
+const Arrow = () => (
+  <svg className="sl-arrow" viewBox="0 0 24 24" aria-hidden><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
+);
 
 export function ServiceList() {
   const root = useRef<HTMLElement>(null);
@@ -30,87 +33,81 @@ export function ServiceList() {
   useClips(root, undefined, phone);
 
   useGSAP(() => {
-    const words = gsap.utils.toArray<HTMLElement>('.sl-item', root.current);
-    if (isReduced()) return void fadeIn(words, root.current);
-    // One text layer per word: colour + weight peak as its centre crosses the viewport centre.
-    words.forEach(w => {
-      gsap.timeline({ scrollTrigger: { trigger: w, start: 'top bottom', end: 'bottom top', scrub: true } })
-        .fromTo(w, { color: '#d6d4cf', fontWeight: 500 }, { color: '#1a1a1a', fontWeight: 600, ease: 'power2.in', duration: 1 }, 0.25)
-        .to(w, { color: '#d6d4cf', fontWeight: 500, ease: 'power2.out', duration: 1 }, 1.25)
-        .to({}, { duration: 0.25 });
+    const el = root.current!;
+    const rows = gsap.utils.toArray<HTMLElement>('.sl-row', el);
+    if (isReduced()) return void fadeIn(rows, el);
+    rows.forEach(r => {
+      gsap.timeline({ scrollTrigger: { trigger: r, start: 'top 92%', once: true } })
+        .from(r, { '--rule': 0, duration: 1.2, ease: 'expo.inOut' }, 0)
+        .from(r.querySelectorAll('.sl-g, .sl-name, .sl-short, .sl-arrow'), { yPercent: 60, opacity: 0, duration: 0.9, stagger: 0.05, ease: EASE.reveal }, 0.15);
     });
 
     if (isTouch()) return;
     const c = card.current!;
-    const xTo = gsap.quickTo(c, 'x', { duration: 0.5, ease: 'power3.out' });
-    const yTo = gsap.quickTo(c, 'y', { duration: 0.5, ease: 'power3.out' });
-    const rTo = gsap.quickTo(c, 'rotation', { duration: 0.5, ease: 'power3.out' });
-    // Card anchor (CSS margins: card left = x + 24, vertical centre = y): right of the row's text, else left of it,
-    // else tucked inside the right edge when the word spans the whole width.
-    let hot: HTMLElement | null = null;
-    const place = (instant = false) => {
-      if (!hot) return;
-      const r = hot.getBoundingClientRect(), cw = c.offsetWidth;
-      const right = r.right + 24 + cw <= innerWidth - 16, left = r.left - 24 - cw >= 16;
-      const x = right ? r.right : left ? r.left - cw - 48 : innerWidth - cw - 40;
-      const y = r.top + r.height / 2;
-      if (instant) gsap.set(c, { x, y }); else { xTo(x); yTo(y); }
-      rTo(right || !left ? 3 : -3);
+    const xTo = gsap.quickTo(c, 'x', { duration: 0.6, ease: 'power3.out' });
+    const yTo = gsap.quickTo(c, 'y', { duration: 0.6, ease: 'power3.out' });
+    const rTo = gsap.quickTo(c, 'rotation', { duration: 0.6, ease: 'power3.out' });
+    let lastX = 0, settle = 0, cycle = 0, shown = false;
+    const move = (e: PointerEvent) => {
+      if (!shown) gsap.set(c, { x: e.clientX, y: e.clientY }); else { xTo(e.clientX); yTo(e.clientY); }
+      rTo(gsap.utils.clamp(-12, 12, (e.clientX - lastX) * 0.5)); // lean with horizontal speed, settle when still
+      lastX = e.clientX;
+      clearTimeout(settle); settle = window.setTimeout(() => rTo(0), 90);
     };
-    const onScroll = () => place(true);
-    let cycle = 0;
     const show = (slug: string) => {
-      c.querySelectorAll<HTMLElement>('[data-shot]').forEach(el => (el.hidden = el.dataset.shot !== slug));
+      c.querySelectorAll<HTMLElement>('[data-shot]').forEach(s => (s.hidden = s.dataset.shot !== slug));
       c.querySelector('figcaption')!.textContent = getProject(slug).name;
     };
     // Hide, then drop the image, so a previous preview can never linger on a row without one.
-    const clear = () => c.querySelectorAll<HTMLElement>('[data-shot]').forEach(el => (el.hidden = true));
-    const leave = (e?: PointerEvent) => { (e?.currentTarget as HTMLElement | undefined)?.classList.remove('is-hot'); hot = null; removeEventListener('scroll', onScroll); clearInterval(cycle); gsap.to(c, { scale: 0.6, opacity: 0, duration: 0.3, ease: 'power3.out', overwrite: 'auto', onComplete: clear }); };
+    const clear = () => c.querySelectorAll<HTMLElement>('[data-shot]').forEach(s => (s.hidden = true));
+    const leave = () => { shown = false; clearInterval(cycle); gsap.to(c, { scale: 0.5, opacity: 0, duration: 0.3, ease: 'power3.out', overwrite: 'auto', onComplete: clear }); };
     const enter = (e: PointerEvent) => {
-      const w = e.currentTarget as HTMLElement;
-      words.forEach(o => o.classList.toggle('is-hot', o === w));
-      listEl.classList.add('is-hover');
-      const list = LIST_PREVIEW[w.dataset.slug!] ?? [];
+      const list = LIST_PREVIEW[(e.currentTarget as HTMLElement).dataset.slug!] ?? [];
       clearInterval(cycle);
       if (!list.length) return leave();
-      const fresh = +gsap.getProperty(c, 'opacity') < 0.05; // appearing: jump to the row; moving between rows: glide
-      hot = w; place(fresh);
-      addEventListener('scroll', onScroll, { passive: true });
+      move(e);
+      shown = true;
       let k = 0;
       show(list[0]);
       if (list.length > 1) cycle = window.setInterval(() => show(list[(k = (k + 1) % list.length)]), 1400);
-      gsap.to(c, { scale: 1, opacity: 1, duration: 0.4, ease: 'expo.out', overwrite: 'auto' });
+      gsap.to(c, { scale: 1, opacity: 1, duration: 0.5, ease: 'expo.out', overwrite: 'auto' });
     };
-    const listEl = root.current!.querySelector<HTMLElement>('.sl-list')!;
-    const out = () => { listEl.classList.remove('is-hover'); words.forEach(o => o.classList.remove('is-hot')); leave(); };
-    listEl.addEventListener('pointerleave', out);
-    words.forEach(w => { w.addEventListener('pointerenter', enter); w.addEventListener('pointerleave', leave); });
+    const links = gsap.utils.toArray<HTMLElement>('.sl-item', el);
+    const list = el.querySelector<HTMLElement>('.sl-list')!;
+    list.addEventListener('pointermove', move);
+    list.addEventListener('pointerleave', leave);
+    links.forEach(w => w.addEventListener('pointerenter', enter));
     return () => {
-      clearInterval(cycle);
-      removeEventListener('scroll', onScroll);
-      listEl.removeEventListener('pointerleave', out);
-      words.forEach(w => { w.removeEventListener('pointerenter', enter); w.removeEventListener('pointerleave', leave); });
+      clearInterval(cycle); clearTimeout(settle);
+      list.removeEventListener('pointermove', move);
+      list.removeEventListener('pointerleave', leave);
+      links.forEach(w => w.removeEventListener('pointerenter', enter));
     };
   }, { scope: root });
 
   return (
     <section ref={root} className="slist light" aria-labelledby="sl-title">
-      <p className="eyebrow" id="sl-title">Everything I build</p>
+      <div className="sl-head">
+        <h2 id="sl-title">Everything I build</h2>
+        <p>Each service has its own page: what you get and how it works.</p>
+      </div>
       <ul className="sl-list">
-        {LIST_ORDER.map(slug => {
-          const s = getService(slug)!;
-          const projects = (LIST_PREVIEW[slug] ?? []).map(getProject);
+        {GROUPS.flatMap(g => SERVICES.filter(s => s.group === g.name).map((s, i) => {
+          const projects = (LIST_PREVIEW[s.slug] ?? []).map(getProject);
           const acc = phone && projects.length > 0; // phones: the row toggles an inline preview instead of navigating
-          const isOpen = acc && open === slug;
+          const isOpen = acc && open === s.slug;
           return (
-            <li key={slug}>
-              <Link className="sl-item" href={serviceHref(s)} data-slug={slug} data-title={s.name}
-                aria-expanded={acc ? isOpen : undefined} aria-controls={acc ? `sl-acc-${slug}` : undefined}
-                onClick={acc ? e => { e.preventDefault(); setOpen(isOpen ? null : slug); } : undefined}>
-                {s.name}
+            <li key={s.slug} className="sl-row">
+              <Link className="sl-item" href={serviceHref(s)} data-slug={s.slug} data-title={s.name}
+                aria-expanded={acc ? isOpen : undefined} aria-controls={acc ? `sl-acc-${s.slug}` : undefined}
+                onClick={acc ? e => { e.preventDefault(); setOpen(isOpen ? null : s.slug); } : undefined}>
+                <span className="sl-g">{i === 0 ? g.name : ''}</span>
+                <span className="sl-name">{s.name}</span>
+                <span className="sl-short">{s.short}</span>
+                <Arrow />
               </Link>
               {acc && (
-                <div id={`sl-acc-${slug}`} className="sl-acc" data-open={isOpen || undefined} inert={!isOpen}>
+                <div id={`sl-acc-${s.slug}`} className="sl-acc" data-open={isOpen || undefined} inert={!isOpen}>
                   <div>
                     <div className="sl-acc-shots">
                       {projects.slice(0, 2).map(p => (
@@ -126,12 +123,12 @@ export function ServiceList() {
               )}
             </li>
           );
-        })}
+        }))}
       </ul>
       <div ref={card} className="sl-card" aria-hidden>
         {SHOTS.map(p => (
           <div key={p.slug} data-shot={p.slug} className={p.device === 'phone' ? 'is-phone' : undefined} hidden>
-            <Clip kind={p.device === 'phone' ? 'port' : 'land'} slug={p.slug} sizes="(max-width: 767px) 62vw, 260px" />
+            <Clip kind={p.device === 'phone' ? 'port' : 'land'} slug={p.slug} sizes="(max-width: 767px) 62vw, 320px" />
           </div>
         ))}
         <figcaption />

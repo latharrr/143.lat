@@ -78,7 +78,6 @@ export default async function ServicePage({ params }: P) {
         {p.caseStudy && <>
           <Diamond />
           <section aria-labelledby="case" className="case-card">
-            <p className="eyebrow">Case study</p>
             <h2 id="case">{p.caseStudy.title}</h2>
             <Lines>{p.caseStudy.body}</Lines>
             {work && <Link className="u strong" href={`/work/${work.slug}`} data-title={work.word}>Read the {work.title} case study →</Link>}

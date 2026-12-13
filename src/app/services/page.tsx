@@ -35,7 +35,7 @@ export default function Services() {
         </Reveal>
       ))}
       <section className="block" aria-label="Starting prices">
-        <p className="eyebrow">Starting prices</p>
+        <h2 className="block-title">Starting prices</h2>
         <ul className="price-inline">{PRICING.map(p => <li key={p.name}><b>{p.name}</b> from {inr(p.from)}{p.unit}</li>)}</ul>
       </section>
     </div>

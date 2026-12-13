@@ -363,11 +363,6 @@ export const SERVICES: Service[] = [
   { slug: 'maintenance', name: 'Maintenance', group: 'Grow', short: 'A monthly retainer for updates, monitoring, backups and small features.', priceKey: 'Monthly retainer' },
 ];
 
-// Order for the big homepage list.
-export const LIST_ORDER = [
-  'shopify', 'ai-agents', 'n8n-automation', 'whatsapp-email-automation', '3d-websites', 'websites', 'landing-pages',
-  'apps', 'seo-performance', 'scraping', 'workflow-optimisation', 'payments-booking', 'maintenance',
-];
 
 export const serviceHref = (s: Service) => `/services/${s.slug}`;
 

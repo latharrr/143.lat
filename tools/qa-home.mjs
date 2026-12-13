@@ -34,8 +34,8 @@ const top = sel => page.evaluate(s => { const el = document.querySelector(s); re
 const m = await top('.manifesto'); if (m != null) { await scrollTo(m - h * 0.25); await shot('manifesto'); }
 const sc = await top('.showcase');
 if (sc != null) {
-  if (!mobile && !rm) for (const [k, f] of [[0, 0.1], [1, 0.75], [2, 1.0], [3, 2.0], [4, 3.0]]) { await scrollTo(sc + f * h); await shot(`stack-${k}`); }
-  else for (let k = 0; k < 4; k++) { const t = await page.evaluate(i => { const e = document.querySelectorAll('.sc-scene')[i]; return e ? e.getBoundingClientRect().top + scrollY : null; }, k); if (t != null) { await scrollTo(t - 60); await shot(`stack-${k}`); } }
+  await scrollTo(sc + 20); await page.waitForTimeout(1200); await shot('tabs-0');
+  for (const k of [1, 2, 3]) { await page.locator('.sc-tab').nth(k).click(); await page.waitForTimeout(1300); await shot(`tabs-${k}`); }
 }
 const sl = await top('.slist');
 if (sl != null) {

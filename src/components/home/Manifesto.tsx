@@ -9,8 +9,7 @@ export function Manifesto() {
   const ref = useRef<HTMLElement>(null);
   useScrubFill(ref, 'top 75%', 'bottom 40%');
   return (
-    <section ref={ref} className="manifesto dark" aria-label="About me">
-      <p className="eyebrow">So, who builds this?</p>
+    <section ref={ref} className="manifesto" aria-label="About me">
       <p className="manifesto-text">
         <span data-fill>{MANIFESTO.before}</span>{' '}
         <span className="avatar-pill" aria-hidden>

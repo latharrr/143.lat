@@ -82,7 +82,7 @@ export function Hero() {
   useClips(root);
 
   return (
-    <section ref={root} className="hero dark" aria-labelledby="hero-title">
+    <section ref={root} className="hero" aria-labelledby="hero-title">
       <svg className="hero-rings" viewBox="-100 -100 200 200" aria-hidden>
         {RINGS.map(r => <circle key={r} r={r} />)}
       </svg>

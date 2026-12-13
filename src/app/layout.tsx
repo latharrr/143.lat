@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export const viewport: Viewport = { themeColor: '#161616', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#f8f6f2', width: 'device-width', initialScale: 1 };
 
 const jsonLd = {
   '@context': 'https://schema.org',
