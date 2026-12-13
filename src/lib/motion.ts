@@ -147,39 +147,6 @@ export function useScrubFill(ref: RefObject<HTMLElement | null>, start = 'top 75
   }, { scope: ref });
 }
 
-// ---------- usePinScenes ----------
-/**
- * Pins `ref` for scenes x 100vh (capped at 150vh on phones) and hands you a scrubbed timeline
- * whose duration is `scenes - 1` (one unit per scene change). Returns nothing under reduced motion.
- */
-export function usePinScenes(
-  ref: RefObject<HTMLElement | null>,
-  scenes: number,
-  build: (tl: gsap.core.Timeline, mobile: boolean) => void,
-  // sticky: the element is CSS-sticky inside a parent that already holds the scroll distance; no GSAP pin, so the DOM
-  // is never re-parented (no layout shift, no late LCP candidates). The parent's height must match the pin length.
-  opts: { vhPerScene?: number; scrub?: number | boolean; onUpdate?: (p: number) => void; when?: string; sticky?: boolean } = {},
-) {
-  const { vhPerScene = 100, scrub = 1, onUpdate, when = '(prefers-reduced-motion: no-preference)', sticky = false } = opts;
-  useGSAP(() => {
-    const mm = gsap.matchMedia(ref.current ?? undefined);
-    mm.add(when, () => {
-      const mobile = isMobile();
-      const vh = Math.min(scenes * vhPerScene, mobile ? 150 : Infinity);
-      const tl = gsap.timeline({
-        defaults: { ease: EASE.scrub },
-        scrollTrigger: {
-          ...(sticky
-            ? { trigger: ref.current!.parentElement, start: 'top top', end: 'bottom bottom' }
-            : { trigger: ref.current, start: 'top top', end: `+=${vh}%`, pin: true, anticipatePin: 1 }),
-          scrub, onUpdate: onUpdate ? s => onUpdate(s.progress) : undefined,
-        },
-      });
-      build(tl, mobile);
-    });
-  }, { scope: ref });
-}
-
 // ---------- useMagnetic ----------
 /** Element drifts toward the pointer while hovered (strength x offset from centre). Mouse only. */
 export function useMagnetic<T extends HTMLElement>(strength = 0.3) {

@@ -12,7 +12,6 @@
   --cream: #fcf3ee;
   --ink: #1a1a1a;
   --soft-l: #57544f;
-  --grey-word: #d6d4cf;
   --lav: #dcd0ff;
   --mint: #a8d5ba;
   --orange: #e8542a;
@@ -448,7 +447,7 @@ ul, ol { list-style: none; }
 .crumbs { font-size: 13px; color: var(--soft-l); margin-bottom: 3vh; }
 .crumbs a:hover { color: var(--ink); }
 .display-word { font-family: var(--serif); font-size: clamp(72px, 16.5vw, 300px); line-height: 0.86; letter-spacing: -0.02em; text-transform: uppercase; margin-left: -0.04em; white-space: nowrap; color: var(--ink); }
-.case .display-word { color: var(--burgundy); }
+.case .display-word { color: var(--burgundy); font-size: clamp(40px, 13.5vw, 240px); white-space: nowrap; } /* 9-letter words (ProofMart, SangSafar) fit on one line */
 .inner-h1 { font-size: clamp(26px, 3vw, 46px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 600; max-width: 26ch; margin: 4vh 0 3vh; }
 .lead { font-size: clamp(18px, 1.5vw, 22px); color: var(--soft-l); max-width: 60ch; }
 .prose { max-width: 760px; margin: 0 auto; padding: 6vh var(--gutter) 0; box-sizing: content-box; font-size: 18px; line-height: 1.7; }
@@ -487,7 +486,7 @@ ul, ol { list-style: none; }
 .strip-nav { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
 .next-case { display: block; text-align: center; padding: 16vh var(--gutter) 12vh; }
 .next-label { display: block; font-size: 15px; color: var(--soft-l); margin-bottom: 12px; }
-.next-word { display: block; font-family: var(--serif); font-size: clamp(56px, 12vw, 200px); line-height: 0.9; text-transform: uppercase; color: var(--burgundy); transition: color 0.3s; }
+.next-word { display: block; font-family: var(--serif); font-size: clamp(40px, 12vw, 200px); line-height: 0.9; text-transform: uppercase; color: var(--burgundy); transition: color 0.3s; }
 .next-case:hover .next-word { color: var(--orange); }
 .pills { position: fixed; left: 50%; bottom: 20px; translate: -50% 0; z-index: 40; display: flex; gap: 4px; padding: 5px; border-radius: 99px; background: #fff; box-shadow: 0 14px 40px -10px rgba(0, 0, 0, 0.3); }
 .pills a { padding: 9px 18px; border-radius: 99px; font-size: 14px; font-weight: 500; color: var(--ink); transition: background-color 0.3s, color 0.3s; }

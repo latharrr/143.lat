@@ -1,7 +1,7 @@
 'use client';
 // 3. SERVICES — one stage, four tabs (Build, Automate, AI, Grow). No pin: the section is one screen tall.
-// While it's on screen the tabs advance on their own: the active word fills with ink like a progress bar. Hovering the
-// stage pauses it; picking a tab yourself stops autoplay for good (WCAG 2.2.2).
+// While it's on screen the tabs advance on their own: the active word fills with ink like a progress bar. Picking a
+// tab yourself stops autoplay for good (WCAG 2.2.2).
 // A new scene wipes up over the old one (clip-path) and its screens rise in. Screens tilt toward the mouse and drift
 // with scroll at their own depth. Reduced motion: no autoplay, instant switch.
 import { useRef, useState } from 'react';
@@ -23,7 +23,7 @@ const MOCKS: Record<Group, Mock[]> = {
 };
 // Scenes whose screens loop their project clip (public/cards land- / tall-). Only the visible scene plays.
 const PLAY: Group[] = ['Build', 'Automate'];
-const STEP = 7; // seconds per tab while autoplaying
+const STEP = 4.5; // seconds per tab while autoplaying
 const host = (u?: string) => (u ? u.replace(/^https?:\/\/(www\.)?/, '') : 'internal tool');
 
 function Screen({ m, play }: { m: Mock; play: boolean }) {
@@ -70,19 +70,14 @@ export function ServicesShowcase() {
     }
     auto.current?.kill();
     if (isReduced() || manual.current) { gsap.set(tabs[cur], { '--p': 1 }); return; }
-    auto.current = gsap.to(tabs[cur], { '--p': 1, duration: STEP, ease: 'none', paused: !el.dataset.live || el.matches(':hover'), onComplete: () => go(cur + 1) });
+    auto.current = gsap.to(tabs[cur], { '--p': 1, duration: STEP, ease: 'none', paused: !el.dataset.live, onComplete: () => go(cur + 1) });
   }, { scope: root, dependencies: [cur] });
 
   useGSAP(() => {
     const el = root.current!;
-    // Autoplay only while the stage is on screen and not hovered.
-    const run = (on: boolean) => { if (on) el.dataset.live = '1'; else delete el.dataset.live; if (auto.current) auto.current.paused(!on || el.matches(':hover')); };
+    // Autoplay only while the stage is on screen.
+    const run = (on: boolean) => { if (on) el.dataset.live = '1'; else delete el.dataset.live; auto.current?.paused(!on); };
     ScrollTrigger.create({ trigger: el, start: 'top 70%', end: 'bottom 30%', onToggle: t => run(t.isActive) });
-    const pause = () => auto.current?.pause();
-    const resume = () => { if (el.dataset.live) auto.current?.resume(); };
-    const frame = el.querySelector<HTMLElement>('.sc-box')!;
-    frame.addEventListener('pointerenter', pause);
-    frame.addEventListener('pointerleave', resume);
 
     gsap.matchMedia(el).add(MQ.full, () => {
       if (lowPower()) return;
@@ -106,7 +101,6 @@ export function ServicesShowcase() {
       el.addEventListener('pointermove', move);
       return () => el.removeEventListener('pointermove', move);
     });
-    return () => { frame.removeEventListener('pointerenter', pause); frame.removeEventListener('pointerleave', resume); };
   }, { scope: root });
 
   // Tabs: ←/→ move between them (WAI-ARIA tabs pattern).
